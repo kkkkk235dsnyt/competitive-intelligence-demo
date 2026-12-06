@@ -1,0 +1,6124 @@
+<!DOCTYPE html>
+<!-- saved from url=(0022)http://127.0.0.1:8000/ -->
+<html lang="zh-CN" data-immersive-translate-page-theme="light"><head><meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+    
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>竞品情报分析台</title>
+    <style>
+      :root {
+        --bg: #eef2f6;
+        --surface: #ffffff;
+        --soft: #f7f9fc;
+        --line: #d6dee9;
+        --line-strong: #b9c5d5;
+        --text: #142033;
+        --muted: #657287;
+        --blue: #2563eb;
+        --blue-soft: #e7efff;
+        --green: #0f8a5f;
+        --green-soft: #e2f5ed;
+        --amber: #b66a00;
+        --amber-soft: #fff2d8;
+        --red: #b42318;
+        --red-soft: #ffe8e6;
+        --violet: #6d5bd0;
+        --cyan: #057a8a;
+        --shadow: 0 16px 34px rgba(15, 23, 42, 0.08);
+      }
+
+      * { box-sizing: border-box; }
+
+      body {
+        margin: 0;
+        background: var(--bg);
+        color: var(--text);
+        font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC",
+          "Microsoft YaHei", Arial, sans-serif;
+        font-size: 14px;
+        line-height: 1.5;
+        letter-spacing: 0;
+        overflow-x: hidden;
+      }
+
+      button, input, textarea { font: inherit; }
+      a { color: var(--blue); text-decoration: none; }
+      a:hover { text-decoration: underline; }
+
+      .topbar {
+        position: sticky;
+        top: 0;
+        z-index: 10;
+        border-bottom: 1px solid var(--line);
+        background: rgba(255, 255, 255, 0.94);
+        backdrop-filter: blur(12px);
+      }
+
+      .topbar-inner {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 16px;
+        width: min(1440px, calc(100% - 32px));
+        margin: 0 auto;
+        padding: 14px 0;
+      }
+
+      .brand h1 {
+        margin: 0;
+        font-size: 19px;
+        line-height: 1.2;
+        font-weight: 760;
+      }
+
+      .brand p {
+        margin: 4px 0 0;
+        color: var(--muted);
+        font-size: 12px;
+      }
+
+      .health {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        color: var(--muted);
+        font-size: 12px;
+        white-space: nowrap;
+      }
+
+      .dot {
+        width: 8px;
+        height: 8px;
+        border-radius: 50%;
+        background: var(--amber);
+      }
+
+      .dot.ok { background: var(--green); }
+
+      .layout {
+        display: grid;
+        grid-template-columns: minmax(320px, 390px) minmax(0, 1fr);
+        gap: 18px;
+        width: min(1440px, calc(100% - 32px));
+        margin: 18px auto 30px;
+      }
+
+      .panel,
+      .section,
+      .metric,
+      .agent-card {
+        min-width: 0;
+        border: 1px solid var(--line);
+        border-radius: 8px;
+        background: var(--surface);
+        box-shadow: var(--shadow);
+      }
+
+      .control-panel {
+        position: sticky;
+        top: 76px;
+        align-self: start;
+      }
+
+      .panel-header,
+      .section-title {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        padding: 14px 16px;
+        border-bottom: 1px solid var(--line);
+      }
+
+      .panel-header h2,
+      .section-title h3 {
+        margin: 0;
+        font-size: 15px;
+        font-weight: 760;
+      }
+
+      .panel-body,
+      .section-body { padding: 16px; }
+
+      .field {
+        display: grid;
+        gap: 7px;
+        margin-bottom: 14px;
+      }
+
+      .field label {
+        color: #2c384c;
+        font-size: 13px;
+        font-weight: 700;
+      }
+
+      input,
+      textarea {
+        width: 100%;
+        border: 1px solid #c8d2df;
+        border-radius: 6px;
+        background: #fff;
+        color: var(--text);
+        outline: none;
+        transition: border-color 120ms ease, box-shadow 120ms ease;
+      }
+
+      input {
+        height: 40px;
+        padding: 0 11px;
+      }
+
+      textarea {
+        min-height: 126px;
+        resize: vertical;
+        padding: 10px 11px;
+      }
+
+      input:focus,
+      textarea:focus {
+        border-color: var(--blue);
+        box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.14);
+      }
+
+      .actions {
+        display: flex;
+        gap: 10px;
+        margin-top: 16px;
+      }
+
+      .btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        min-height: 40px;
+        border: 1px solid transparent;
+        border-radius: 6px;
+        padding: 0 14px;
+        cursor: pointer;
+        font-weight: 760;
+      }
+
+      .btn-primary {
+        flex: 1 1 auto;
+        background: var(--blue);
+        color: #fff;
+      }
+
+      .btn-primary:hover { background: #1d4ed8; }
+
+      .btn-secondary {
+        background: #fff;
+        border-color: #c8d2df;
+        color: #334155;
+      }
+
+      .btn:disabled {
+        cursor: not-allowed;
+        opacity: 0.62;
+      }
+
+      .input-summary {
+        display: grid;
+        gap: 8px;
+        margin-top: 16px;
+        padding-top: 14px;
+        border-top: 1px solid var(--line);
+        color: var(--muted);
+        font-size: 12px;
+      }
+
+      .url-chip {
+        display: block;
+        max-width: 100%;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+        border: 1px solid #dbe3ee;
+        border-radius: 6px;
+        background: var(--soft);
+        padding: 7px 9px;
+        color: #40506a;
+      }
+
+      .workspace {
+        display: grid;
+        gap: 18px;
+        min-width: 0;
+      }
+
+      .workflow-map {
+        margin-bottom: 14px;
+      }
+
+      .graph-canvas {
+        overflow: hidden;
+        border: 1px solid #d7e0ec;
+        border-radius: 8px;
+        background:
+          linear-gradient(#eef3f8 1px, transparent 1px),
+          linear-gradient(90deg, #eef3f8 1px, transparent 1px),
+          #fbfdff;
+        background-size: 24px 24px;
+      }
+
+      .dag-svg {
+        display: block;
+        width: 100%;
+        height: auto;
+        min-height: 330px;
+      }
+
+      .edge {
+        fill: none;
+        stroke: #8da0b8;
+        stroke-width: 2.4;
+      }
+
+      .edge.branch {
+        stroke: #0f8a5f;
+      }
+
+      .edge.retry {
+        stroke: #b66a00;
+        stroke-dasharray: 7 6;
+      }
+
+      .node-rect {
+        fill: #ffffff;
+        stroke: #cbd7e5;
+        stroke-width: 1.5;
+        rx: 10;
+      }
+
+      .node-rect.running {
+        fill: #fff8eb;
+        stroke: #f1bd69;
+      }
+
+      .node-rect.done {
+        fill: #f0fbf6;
+        stroke: #8fd4ba;
+      }
+
+      .node-rect.error {
+        fill: #fff5f4;
+        stroke: #f3afa9;
+      }
+
+      .node-title {
+        fill: #142033;
+        font-size: 15px;
+        font-weight: 800;
+      }
+
+      .node-desc,
+      .node-status,
+      .edge-label,
+      .lane-label {
+        fill: #657287;
+        font-size: 11px;
+      }
+
+      .node-status.done { fill: var(--green); }
+      .node-status.running { fill: var(--amber); }
+      .node-status.error { fill: var(--red); }
+
+      .lane-label {
+        font-size: 12px;
+        font-weight: 760;
+      }
+
+      .graph-caption {
+        margin: 10px 0 0;
+        color: #526178;
+        font-size: 12px;
+      }
+
+      .agent-grid {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 10px;
+      }
+
+      .agent-card {
+        min-height: 150px;
+        padding: 13px;
+        box-shadow: none;
+      }
+
+      .agent-head {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+        margin-bottom: 10px;
+      }
+
+      .agent-name {
+        margin: 0;
+        font-size: 13px;
+        font-weight: 780;
+      }
+
+      .agent-body {
+        color: #49576c;
+        font-size: 12px;
+      }
+
+      .agent-body p {
+        margin: 0;
+      }
+
+      .agent-body p + p {
+        margin-top: 5px;
+      }
+
+      .status-pill,
+      .pill {
+        display: inline-flex;
+        align-items: center;
+        min-height: 22px;
+        border-radius: 999px;
+        padding: 0 8px;
+        font-size: 12px;
+        font-weight: 760;
+        white-space: nowrap;
+      }
+
+      .status-pill.pending { background: #eef2f7; color: #64748b; }
+      .status-pill.running { background: var(--amber-soft); color: var(--amber); }
+      .status-pill.done { background: var(--green-soft); color: var(--green); }
+      .status-pill.error { background: var(--red-soft); color: var(--red); }
+
+      .pill { background: var(--blue-soft); color: #264aa7; }
+      .pill.low { background: var(--green-soft); color: var(--green); }
+      .pill.medium { background: var(--amber-soft); color: var(--amber); }
+      .pill.high, .pill.critical { background: var(--red-soft); color: var(--red); }
+
+      .metrics-grid {
+        display: grid;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: 12px;
+      }
+
+      .metric {
+        min-width: 0;
+        padding: 15px;
+        box-shadow: none;
+      }
+
+      .metric-label {
+        color: var(--muted);
+        font-size: 12px;
+      }
+
+      .metric-value {
+        margin-top: 5px;
+        font-size: 25px;
+        font-weight: 820;
+        line-height: 1.1;
+      }
+
+      .metric-note {
+        margin-top: 6px;
+        color: var(--muted);
+        font-size: 12px;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+      }
+
+      .empty-state {
+        display: grid;
+        place-items: center;
+        min-height: 420px;
+        border: 1px dashed var(--line-strong);
+        border-radius: 8px;
+        background: var(--surface);
+        text-align: center;
+        color: var(--muted);
+      }
+
+      .empty-state h2 {
+        margin: 0 0 8px;
+        color: var(--text);
+        font-size: 20px;
+      }
+
+      .empty-state p {
+        max-width: 540px;
+        margin: 0;
+      }
+
+      .report {
+        display: grid;
+        gap: 18px;
+      }
+
+      .section { box-shadow: none; }
+
+      .list {
+        display: grid;
+        gap: 10px;
+        margin: 0;
+        padding: 0;
+        list-style: none;
+      }
+
+      .item {
+        border: 1px solid #e1e8f0;
+        border-radius: 8px;
+        background: var(--soft);
+        padding: 12px;
+      }
+
+      .item-title {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+        margin-bottom: 6px;
+        font-weight: 760;
+      }
+
+      .item p {
+        margin: 0;
+        color: #475569;
+      }
+
+      .item p + p { margin-top: 5px; }
+
+      .two-col {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 12px;
+      }
+
+      .subsection {
+        border: 1px solid #e1e8f0;
+        border-radius: 8px;
+        background: var(--soft);
+        padding: 12px;
+      }
+
+      .subsection h4 {
+        margin: 0 0 9px;
+        font-size: 13px;
+      }
+
+      .bullet-list {
+        margin: 0;
+        padding-left: 18px;
+        color: #475569;
+      }
+
+      .bullet-list li + li { margin-top: 5px; }
+
+      .table-wrap {
+        overflow-x: auto;
+        border: 1px solid #e1e8f0;
+        border-radius: 8px;
+      }
+
+      table {
+        width: 100%;
+        min-width: 720px;
+        border-collapse: collapse;
+        background: #fff;
+      }
+
+      th, td {
+        padding: 10px 12px;
+        border-bottom: 1px solid #e1e8f0;
+        text-align: left;
+        vertical-align: top;
+      }
+
+      th {
+        background: #f2f5f9;
+        color: #334155;
+        font-size: 12px;
+        font-weight: 780;
+      }
+
+      tr:last-child td { border-bottom: 0; }
+
+      .score-cell {
+        min-width: 130px;
+      }
+
+      .score-bar {
+        display: grid;
+        grid-template-columns: 36px minmax(72px, 1fr);
+        align-items: center;
+        gap: 8px;
+      }
+
+      .score-num {
+        font-weight: 800;
+        color: #1f2a44;
+      }
+
+      .bar-track {
+        height: 8px;
+        overflow: hidden;
+        border-radius: 999px;
+        background: #e5eaf1;
+      }
+
+      .bar-fill {
+        height: 100%;
+        border-radius: inherit;
+        background: var(--blue);
+      }
+
+      .bar-fill.competitor { background: var(--violet); }
+
+      .pitch {
+        margin: 12px 0 0;
+        border-left: 3px solid var(--cyan);
+        background: #e4f7fa;
+        padding: 12px 14px;
+        color: #334155;
+      }
+
+      .stage-line {
+        display: grid;
+        grid-template-columns: 22px 1fr;
+        gap: 10px;
+        align-items: start;
+      }
+
+      .stage-line + .stage-line { margin-top: 10px; }
+
+      .stage-dot {
+        display: grid;
+        place-items: center;
+        width: 22px;
+        height: 22px;
+        border-radius: 50%;
+        background: var(--blue-soft);
+        color: var(--blue);
+        font-size: 12px;
+        font-weight: 800;
+      }
+
+      .stage-copy strong { display: block; }
+      .stage-copy span { color: var(--muted); font-size: 12px; }
+
+      details { border-top: 1px solid var(--line); }
+      summary {
+        cursor: pointer;
+        padding: 13px 16px;
+        color: #334155;
+        font-weight: 760;
+      }
+
+      pre {
+        margin: 0;
+        padding: 16px;
+        overflow: auto;
+        background: #121826;
+        color: #dbeafe;
+        font-size: 12px;
+        line-height: 1.55;
+      }
+
+      .error {
+        border: 1px solid #fecaca;
+        border-radius: 8px;
+        background: #fef2f2;
+        color: var(--red);
+        padding: 12px;
+      }
+
+      @media (max-width: 1180px) {
+        .agent-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      }
+
+      @media (max-width: 980px) {
+        .layout { grid-template-columns: 1fr; }
+        .control-panel { position: static; }
+        .metrics-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      }
+
+      @media (max-width: 650px) {
+        .topbar-inner,
+        .layout { width: min(100% - 20px, 1440px); }
+        .topbar-inner { align-items: flex-start; flex-direction: column; }
+        .agent-grid,
+        .metrics-grid,
+        .two-col { grid-template-columns: 1fr; }
+        .actions { flex-direction: column; }
+        .brand h1 { font-size: 18px; }
+        table { min-width: 640px; }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="app-shell">
+      <header class="topbar">
+        <div class="topbar-inner">
+          <div class="brand">
+            <h1>竞品情报分析台</h1>
+            <p>Multi-Agent Competitive Intelligence</p>
+          </div>
+          <div class="health">
+            <span id="healthDot" class="dot ok"></span>
+            <span id="healthText">服务可用 10:58:31</span>
+          </div>
+        </div>
+      </header>
+
+      <main class="layout">
+        <aside class="panel control-panel">
+          <div class="panel-header">
+            <h2>任务输入</h2>
+          </div>
+          <div class="panel-body">
+            <form id="analyzeForm">
+              <div class="field">
+                <label for="competitor">竞品名称</label>
+                <input id="competitor" type="text" value="Stripe" required="">
+              </div>
+              <div class="field">
+                <label for="urls">监控 URL</label>
+                <textarea id="urls" required="">https://stripe.com/pricing
+https://stripe.com/blog</textarea>
+              </div>
+              <div class="actions">
+                <button id="submitBtn" class="btn btn-primary" type="submit">开始分析</button>
+                <button id="demoBtn" class="btn btn-secondary" type="button">示例</button>
+              </div>
+            </form>
+
+            <div id="inputSummary" class="input-summary">
+          <span>当前任务：Stripe</span>
+          <span class="url-chip">https://stripe.com/pricing</span><span class="url-chip">https://stripe.com/blog</span>
+        </div>
+          </div>
+        </aside>
+
+        <section class="workspace">
+          <section class="section">
+            <div class="section-title">
+              <h3>Agent 执行轨迹</h3>
+              <span id="runState" class="status-pill done">已完成</span>
+            </div>
+            <div class="section-body">
+              <div id="workflowMap" class="workflow-map">
+          <div class="graph-canvas">
+            <svg class="dag-svg" viewBox="0 0 1080 360" role="img" aria-label="Agent workflow graph">
+              <defs>
+                <marker id="arrow" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto" markerUnits="strokeWidth">
+                  <path d="M0,0 L0,6 L8,3 z" fill="#8da0b8"></path>
+                </marker>
+                <marker id="arrowBranch" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto" markerUnits="strokeWidth">
+                  <path d="M0,0 L0,6 L8,3 z" fill="#0f8a5f"></path>
+                </marker>
+                <marker id="arrowRetry" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto" markerUnits="strokeWidth">
+                  <path d="M0,0 L0,6 L8,3 z" fill="#b66a00"></path>
+                </marker>
+              </defs>
+
+              <text class="lane-label" x="56" y="50">主分析链路</text>
+              <text class="lane-label" x="56" y="238">并行告警分支</text>
+
+              <path class="edge" marker-end="url(#arrow)" d="M206 166 C235 166 244 113 278 113"></path>
+              <path class="edge branch" marker-end="url(#arrowBranch)" d="M206 177 C238 177 244 261 278 261"></path>
+              <path class="edge" marker-end="url(#arrow)" d="M428 113 C454 113 468 113 492 113"></path>
+              <path class="edge" marker-end="url(#arrow)" d="M642 113 C668 113 682 113 706 113"></path>
+              <path class="edge" marker-end="url(#arrow)" d="M856 113 C866 113 874 113 884 113"></path>
+              <path class="edge" marker-end="url(#arrow)" d="M959 154 C959 176 959 192 959 216"></path>
+              <path class="edge retry" marker-end="url(#arrowRetry)" d="M959 72 C959 30 352 30 352 72"></path>
+
+              <text class="edge-label" x="232" y="133">fan-out</text>
+              <text class="edge-label" x="742" y="42">score &lt; threshold：回到 Research</text>
+              <text class="edge-label" x="971" y="190">pass</text>
+
+              
+          <g>
+            <rect class="node-rect done" x="56" y="124" width="150" height="82"></rect>
+            <circle cx="74" cy="146" r="5" fill="#2563eb"></circle>
+            <text class="node-title" x="88" y="151">Monitor</text>
+            <text class="node-status done" x="168" y="151">完成</text>
+            <text class="node-desc" x="74" y="177">抓取 URL / 识别变化</text>
+          </g>
+        
+              
+          <g>
+            <rect class="node-rect done" x="278" y="72" width="150" height="82"></rect>
+            <circle cx="296" cy="94" r="5" fill="#057a8a"></circle>
+            <text class="node-title" x="310" y="99">Research</text>
+            <text class="node-status done" x="390" y="99">完成</text>
+            <text class="node-desc" x="296" y="125">市场与竞品洞察</text>
+          </g>
+        
+              
+          <g>
+            <rect class="node-rect done" x="492" y="72" width="150" height="82"></rect>
+            <circle cx="510" cy="94" r="5" fill="#6d5bd0"></circle>
+            <text class="node-title" x="524" y="99">Compare</text>
+            <text class="node-status done" x="604" y="99">完成</text>
+            <text class="node-desc" x="510" y="125">多维度评分矩阵</text>
+          </g>
+        
+              
+          <g>
+            <rect class="node-rect done" x="706" y="72" width="150" height="82"></rect>
+            <circle cx="724" cy="94" r="5" fill="#0f8a5f"></circle>
+            <text class="node-title" x="738" y="99">Battlecard</text>
+            <text class="node-status done" x="818" y="99">完成</text>
+            <text class="node-desc" x="724" y="125">销售战术卡</text>
+          </g>
+        
+              
+          <g>
+            <rect class="node-rect done" x="884" y="72" width="150" height="82"></rect>
+            <circle cx="902" cy="94" r="5" fill="#b66a00"></circle>
+            <text class="node-title" x="916" y="99">Quality</text>
+            <text class="node-status done" x="996" y="99">完成</text>
+            <text class="node-desc" x="902" y="125">质量门 / Reflexion</text>
+          </g>
+        
+              
+          <g>
+            <rect class="node-rect done" x="278" y="220" width="150" height="82"></rect>
+            <circle cx="296" cy="242" r="5" fill="#b42318"></circle>
+            <text class="node-title" x="310" y="247">Alert</text>
+            <text class="node-status done" x="390" y="247">完成</text>
+            <text class="node-desc" x="296" y="273">高风险变化告警</text>
+          </g>
+        
+
+              <g>
+                <rect class="node-rect done" x="884" y="216" width="150" height="82"></rect>
+                <circle cx="902" cy="238" r="5" fill="#0f8a5f"></circle>
+                <text class="node-title" x="916" y="243">Report</text>
+                <text class="node-status done" x="996" y="243">完成</text>
+                <text class="node-desc" x="902" y="269">输出完整报告</text>
+              </g>
+            </svg>
+          </div>
+          <p class="graph-caption">真实执行结构：Monitor 完成后同时进入 Alert 和 Research；Research 链路产出报告，Quality 不达标时会触发 Reflexion 回路重新研究。</p>
+        </div>
+              <div id="agentGrid" class="agent-grid">
+            <article class="agent-card">
+              <div class="agent-head">
+                <h4 class="agent-name">Monitor Agent</h4>
+                <span class="status-pill done">已完成</span>
+              </div>
+              <div class="agent-body">
+                <p>抓取网页、提取价格/招聘信号、识别页面变化</p>
+                <p><strong>产出：</strong>发现 0 条变化</p>
+              </div>
+            </article>
+          
+            <article class="agent-card">
+              <div class="agent-head">
+                <h4 class="agent-name">Alert Agent</h4>
+                <span class="status-pill done">已完成</span>
+              </div>
+              <div class="agent-body">
+                <p>根据变化严重程度判断是否触发告警</p>
+                <p><strong>产出：</strong>触发 0 条告警</p>
+              </div>
+            </article>
+          
+            <article class="agent-card">
+              <div class="agent-head">
+                <h4 class="agent-name">Research Agent</h4>
+                <span class="status-pill done">已完成</span>
+              </div>
+              <div class="agent-body">
+                <p>聚合新闻、专利、技术博客和市场信号</p>
+                <p><strong>产出：</strong>Stripe remains a privately held company, so detailed financial disclosures are limited. However, based on the most recen...</p>
+              </div>
+            </article>
+          
+            <article class="agent-card">
+              <div class="agent-head">
+                <h4 class="agent-name">Compare Agent</h4>
+                <span class="status-pill done">已完成</span>
+              </div>
+              <div class="agent-body">
+                <p>按产品、价格、市场、技术等维度评分</p>
+                <p><strong>产出：</strong>完成 8 个维度评分</p>
+              </div>
+            </article>
+          
+            <article class="agent-card">
+              <div class="agent-head">
+                <h4 class="agent-name">Battlecard Agent</h4>
+                <span class="status-pill done">已完成</span>
+              </div>
+              <div class="agent-body">
+                <p>生成销售战术卡、差异化和异议处理</p>
+                <p><strong>产出：</strong>While Stripe is the big-name player, we're the partner that puts you first. You get transparent, flat-rate pricing, a re...</p>
+              </div>
+            </article>
+          
+            <article class="agent-card">
+              <div class="agent-head">
+                <h4 class="agent-name">Quality Agent</h4>
+                <span class="status-pill done">已完成</span>
+              </div>
+              <div class="agent-body">
+                <p>检查报告质量；低于阈值时回到 Research 重试</p>
+                <p><strong>产出：</strong>质量评分 8.5，通过阈值检查</p>
+              </div>
+            </article>
+          </div>
+            </div>
+          </section>
+
+          <section id="resultArea" class="report">
+          <div class="metrics-grid">
+            <div class="metric">
+              <div class="metric-label">竞品</div>
+              <div class="metric-value">Stripe</div>
+              <div class="metric-note">本次分析对象</div>
+            </div>
+            <div class="metric">
+              <div class="metric-label">变化记录</div>
+              <div class="metric-value">0</div>
+              <div class="metric-note">页面监控输出</div>
+            </div>
+            <div class="metric">
+              <div class="metric-label">研究洞察</div>
+              <div class="metric-value">5</div>
+              <div class="metric-note">外部情报归纳</div>
+            </div>
+            <div class="metric">
+              <div class="metric-label">质量评分</div>
+              <div class="metric-value">8.5</div>
+              <div class="metric-note">8 个评分维度</div>
+            </div>
+          </div>
+          
+          <div class="section">
+            <div class="section-title"><h3>模块处理说明</h3></div>
+            <div class="section-body">
+              <div class="stage-line">
+                <span class="stage-dot">1</span>
+                <div class="stage-copy">
+                  <strong>Monitor Agent</strong>
+                  <span>检查 0 条变化记录，输出变化类型、严重程度、摘要和来源 URL。</span>
+                </div>
+              </div>
+              <div class="stage-line">
+                <span class="stage-dot">2</span>
+                <div class="stage-copy">
+                  <strong>Alert Agent</strong>
+                  <span>评估变化风险，当前生成 0 条告警。</span>
+                </div>
+              </div>
+              <div class="stage-line">
+                <span class="stage-dot">3</span>
+                <div class="stage-copy">
+                  <strong>Research Agent</strong>
+                  <span>围绕竞品聚合外部信号，形成 5 条研究洞察。</span>
+                </div>
+              </div>
+              <div class="stage-line">
+                <span class="stage-dot">4</span>
+                <div class="stage-copy">
+                  <strong>Compare Agent</strong>
+                  <span>按 8 个维度生成我方与竞品评分，并给出总体判断。</span>
+                </div>
+              </div>
+              <div class="stage-line">
+                <span class="stage-dot">5</span>
+                <div class="stage-copy">
+                  <strong>Battlecard + Quality</strong>
+                  <span>整理销售话术、优势弱点、异议处理，并得到质量评分 8.5。</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        
+          
+          <div class="section">
+            <div class="section-title"><h3>变化监控</h3><span class="pill">0 条</span></div>
+            <div class="section-body"><p>暂无变化记录</p></div>
+          </div>
+        
+          
+          <div class="section">
+            <div class="section-title"><h3>研究洞察</h3><span class="pill">5 条</span></div>
+            <div class="section-body"><ul class="list">
+          <li class="item">
+            <div class="item-title">
+              <span>Financial Signals</span>
+              <span class="pill">置信度 60%</span>
+            </div>
+            <p>Stripe remains a privately held company, so detailed financial disclosures are limited. However, based on the most recent publicly available data (as of early 2025), Stripe's valuation was approximately $91.5 billion following a secondary tender offer. The company has consistently reported being cash-flow positive and has seen significant growth in total payment volume, driven by both its core payments business and newer financial services offerings. No new 2026 financial results or funding rounds were detected in this research cycle.</p>
+            <ul class="bullet-list"><li>Stripe's last confirmed valuation was $91.5 billion (as of early 2025), though this may have shifted in private markets.</li><li>The company has historically reported being free cash flow positive, allowing it to fund operations without external capital.</li><li>Total payment volume (TPV) has been growing year-over-year, though exact 2025/2026 figures are not publicly disclosed.</li><li>No new funding rounds or major secondary offerings were detected in the current research window.</li></ul>
+          </li>
+        
+          <li class="item">
+            <div class="item-title">
+              <span>Patent and IP Activity</span>
+              <span class="pill">置信度 40%</span>
+            </div>
+            <p>Stripe maintains a robust patent portfolio focused on payment processing, fraud detection, and financial infrastructure. The company has historically filed patents related to machine learning models for risk assessment, API architecture, and merchant onboarding systems. No new specific patent filings were detected in this research cycle due to the absence of real-time patent database access.</p>
+            <ul class="bullet-list"><li>Stripe's existing patent portfolio covers core payment processing technologies, including methods for handling payment retries and optimizing transaction routing.</li><li>The company has filed patents in the area of machine learning-based fraud detection, which is a key competitive differentiator.</li><li>Recent patent activity (if any) could not be verified due to lack of access to live patent databases in this research cycle.</li><li>Stripe's IP strategy appears defensive and offensive, protecting its core infrastructure while potentially blocking competitors.</li></ul>
+          </li>
+        
+          <li class="item">
+            <div class="item-title">
+              <span>Technical Blog Posts and Engineering Direction</span>
+              <span class="pill">置信度 50%</span>
+            </div>
+            <p>Stripe's engineering blog is a well-known source of technical insight, frequently publishing deep dives on distributed systems, payment reliability, and AI/ML applications. Based on historical patterns, Stripe's engineering focus has been on improving developer experience, scaling infrastructure, and applying AI to risk and support functions. No new 2026 blog posts were detected in this research cycle.</p>
+            <ul class="bullet-list"><li>Stripe has historically published detailed engineering posts on topics like idempotency, API design, and handling high-scale transaction processing.</li><li>Recent engineering direction (based on 2024-2025 patterns) suggests a heavy investment in AI-powered developer tools and automated support systems.</li><li>Stripe's engineering culture emphasizes reliability and developer experience, which is reflected in their public technical content.</li><li>No new technical blog posts were detected in the current research window, limiting visibility into the latest engineering initiatives.</li></ul>
+          </li>
+        
+          <li class="item">
+            <div class="item-title">
+              <span>Open-Source Contributions and Community Activity</span>
+              <span class="pill">置信度 60%</span>
+            </div>
+            <p>Stripe is an active participant in the open-source ecosystem, primarily through its SDKs and developer tools. The company maintains official libraries for multiple programming languages (Python, Ruby, Node.js, etc.) and has contributed to broader community projects. Stripe's open-source activity is largely focused on improving the developer experience around its own API, rather than leading large independent open-source projects.</p>
+            <ul class="bullet-list"><li>Stripe maintains official SDKs for major programming languages, which are actively updated on GitHub.</li><li>The company has contributed to community projects related to payment processing standards and developer tooling.</li><li>Stripe's open-source strategy is primarily ecosystem-driven, aiming to reduce friction for developers integrating with its platform.</li><li>No major new open-source project launches or significant community initiatives were detected in this research cycle.</li></ul>
+          </li>
+        
+          <li class="item">
+            <div class="item-title">
+              <span>Strategic Moves (Partnerships, Acquisitions, Leadership Changes)</span>
+              <span class="pill">置信度 50%</span>
+            </div>
+            <p>Stripe has historically pursued strategic partnerships with major platforms (e.g., Salesforce, Shopify) and has made targeted acquisitions to expand its capabilities (e.g., TaxJar for tax compliance, Okto for fintech infrastructure). Leadership has been stable at the top, with the Collison brothers continuing to lead the company. No new 2026 partnerships, acquisitions, or leadership changes were detected in this research cycle.</p>
+            <ul class="bullet-list"><li>Stripe's historical acquisition strategy has focused on filling specific product gaps, such as tax automation and financial infrastructure.</li><li>The company has formed deep integrations with major e-commerce and SaaS platforms, expanding its distribution reach.</li><li>No new strategic moves were detected in the current research window, which may indicate a period of internal focus or that announcements are pending.</li><li>Stripe's leadership team has remained consistent, with no major executive departures or appointments reported recently.</li></ul>
+          </li>
+        </ul></div>
+          </div>
+        
+          
+          <div class="section">
+            <div class="section-title"><h3>竞品对比矩阵</h3><span class="pill">8 维度</span></div>
+            <div class="section-body">
+              
+                <div class="table-wrap">
+                  <table>
+                    <thead>
+                      <tr>
+                        <th>维度</th>
+                        <th>我方</th>
+                        <th>竞品</th>
+                        <th>判断依据</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+          <tr>
+            <td>Product Features</td>
+            <td class="score-cell">
+          <div class="score-bar">
+            <span class="score-num">7.0</span>
+            <span class="bar-track"><span class="bar-fill " style="width: 70%"></span></span>
+          </div>
+        </td>
+            <td class="score-cell">
+          <div class="score-bar">
+            <span class="score-num">9.0</span>
+            <span class="bar-track"><span class="bar-fill competitor" style="width: 90%"></span></span>
+          </div>
+        </td>
+            <td>Stripe offers a comprehensive suite of payment solutions, billing, fraud detection (Radar), and financial services. Our product covers core payment processing well but lacks the breadth and depth of Stripe's feature set, particularly in advanced fraud and financial services.</td>
+          </tr>
+        
+          <tr>
+            <td>Pricing &amp; Value</td>
+            <td class="score-cell">
+          <div class="score-bar">
+            <span class="score-num">8.0</span>
+            <span class="bar-track"><span class="bar-fill " style="width: 80%"></span></span>
+          </div>
+        </td>
+            <td class="score-cell">
+          <div class="score-bar">
+            <span class="score-num">7.0</span>
+            <span class="bar-track"><span class="bar-fill competitor" style="width: 70%"></span></span>
+          </div>
+        </td>
+            <td>Our pricing is competitive, especially for SMBs, with transparent flat rates. Stripe's pricing is also transparent but can become complex with add-ons and enterprise features. We offer better value for basic processing; Stripe's value proposition increases with scale and feature usage.</td>
+          </tr>
+        
+          <tr>
+            <td>User Experience / UX</td>
+            <td class="score-cell">
+          <div class="score-bar">
+            <span class="score-num">7.0</span>
+            <span class="bar-track"><span class="bar-fill " style="width: 70%"></span></span>
+          </div>
+        </td>
+            <td class="score-cell">
+          <div class="score-bar">
+            <span class="score-num">9.0</span>
+            <span class="bar-track"><span class="bar-fill competitor" style="width: 90%"></span></span>
+          </div>
+        </td>
+            <td>Stripe is renowned for its developer-first experience, clean dashboard, and excellent API design. Our UX is functional and improving, but Stripe sets the industry standard for ease of integration and overall user experience.</td>
+          </tr>
+        
+          <tr>
+            <td>Market Share &amp; Momentum</td>
+            <td class="score-cell">
+          <div class="score-bar">
+            <span class="score-num">5.0</span>
+            <span class="bar-track"><span class="bar-fill " style="width: 50%"></span></span>
+          </div>
+        </td>
+            <td class="score-cell">
+          <div class="score-bar">
+            <span class="score-num">9.0</span>
+            <span class="bar-track"><span class="bar-fill competitor" style="width: 90%"></span></span>
+          </div>
+        </td>
+            <td>Stripe is a market leader with a $91.5B valuation, significant TPV, and strong momentum. We are a challenger with a smaller market share. While we are growing, Stripe's scale and brand recognition are far superior.</td>
+          </tr>
+        
+          <tr>
+            <td>Customer Sentiment / Reviews</td>
+            <td class="score-cell">
+          <div class="score-bar">
+            <span class="score-num">7.0</span>
+            <span class="bar-track"><span class="bar-fill " style="width: 70%"></span></span>
+          </div>
+        </td>
+            <td class="score-cell">
+          <div class="score-bar">
+            <span class="score-num">8.0</span>
+            <span class="bar-track"><span class="bar-fill competitor" style="width: 80%"></span></span>
+          </div>
+        </td>
+            <td>Stripe generally receives high praise for reliability and developer tools, though some users cite support issues. Our customers appreciate our responsive support and ease of use, but we have a smaller sample size of public reviews.</td>
+          </tr>
+        
+          <tr>
+            <td>Technology &amp; Innovation</td>
+            <td class="score-cell">
+          <div class="score-bar">
+            <span class="score-num">6.0</span>
+            <span class="bar-track"><span class="bar-fill " style="width: 60%"></span></span>
+          </div>
+        </td>
+            <td class="score-cell">
+          <div class="score-bar">
+            <span class="score-num">9.0</span>
+            <span class="bar-track"><span class="bar-fill competitor" style="width: 90%"></span></span>
+          </div>
+        </td>
+            <td>Stripe is a technology innovator, investing heavily in AI/ML for fraud detection, developer tools, and infrastructure. Their engineering blog and patent portfolio demonstrate deep technical expertise. We are solid but less innovative, focusing on incremental improvements rather than breakthrough technologies.</td>
+          </tr>
+        
+          <tr>
+            <td>Ecosystem &amp; Integrations</td>
+            <td class="score-cell">
+          <div class="score-bar">
+            <span class="score-num">6.0</span>
+            <span class="bar-track"><span class="bar-fill " style="width: 60%"></span></span>
+          </div>
+        </td>
+            <td class="score-cell">
+          <div class="score-bar">
+            <span class="score-num">9.0</span>
+            <span class="bar-track"><span class="bar-fill competitor" style="width: 90%"></span></span>
+          </div>
+        </td>
+            <td>Stripe has a vast ecosystem with deep integrations into major platforms (Shopify, Salesforce) and a robust set of SDKs and third-party apps. Our ecosystem is growing but is significantly smaller, limiting our reach and appeal to developers.</td>
+          </tr>
+        
+          <tr>
+            <td>Support &amp; Documentation</td>
+            <td class="score-cell">
+          <div class="score-bar">
+            <span class="score-num">8.0</span>
+            <span class="bar-track"><span class="bar-fill " style="width: 80%"></span></span>
+          </div>
+        </td>
+            <td class="score-cell">
+          <div class="score-bar">
+            <span class="score-num">7.0</span>
+            <span class="bar-track"><span class="bar-fill competitor" style="width: 70%"></span></span>
+          </div>
+        </td>
+            <td>We pride ourselves on excellent, responsive customer support. Stripe's documentation is extensive and high-quality, but their support is often cited as a pain point, especially for smaller merchants. We see this as a key differentiator.</td>
+          </tr>
+        </tbody>
+                  </table>
+                </div>
+              
+              <p class="pitch">Stripe is a dominant, well-funded market leader with superior technology, a vast ecosystem, and strong brand recognition. Our product is competitive in pricing and support, but we lag significantly in market share, feature breadth, and technological innovation. To compete effectively, we should focus on our strengths in customer support and value pricing, while strategically expanding our feature set and integrations to close the gap in key areas.</p>
+            </div>
+          </div>
+        
+          
+          <div class="section">
+            <div class="section-title"><h3>销售战术卡</h3><span class="pill">Battlecard</span></div>
+            <div class="section-body">
+              <p class="pitch">While Stripe is the big-name player, we're the partner that puts you first. You get transparent, flat-rate pricing, a reliable core payment platform, and a support team that actually picks up the phone. For SMBs that want value without complexity, we deliver the essentials with a human touch—no hidden fees, no getting lost in the shuffle.</p>
+              <div class="two-col" style="margin-top: 12px;">
+                <div class="subsection"><h4>我方优势</h4><ul class="bullet-list"><li>Responsive, high-touch customer support that small and mid-sized merchants rave about</li><li>Transparent, flat-rate pricing that delivers clear value for SMBs without hidden add-ons</li><li>Ease of use and a clean, functional dashboard that requires minimal training</li><li>Growing ecosystem with improving integrations, backed by a customer-first approach</li></ul></div>
+                <div class="subsection"><h4>我方短板</h4><ul class="bullet-list"><li>Smaller market share and brand recognition compared to Stripe's dominant position</li><li>Limited advanced features like AI-driven fraud detection and financial services</li><li>Smaller ecosystem of integrations and third-party apps</li><li>Less developer-centric UX and API design, which may deter technical buyers</li></ul></div>
+                <div class="subsection"><h4>竞品优势</h4><ul class="bullet-list"><li>Market leader with a $91.5B valuation, massive TPV, and strong momentum</li><li>Comprehensive feature suite including Radar fraud detection, billing, and financial services</li><li>Best-in-class developer experience with excellent API design and documentation</li><li>Vast ecosystem with deep integrations into major platforms like Shopify and Salesforce</li><li>Continuous innovation in AI/ML and infrastructure, backed by a strong patent portfolio</li></ul></div>
+                <div class="subsection"><h4>竞品弱点</h4><ul class="bullet-list"><li>Support is often cited as a pain point, especially for smaller merchants</li><li>Pricing can become complex and expensive as add-ons and enterprise features are layered on</li><li>Publicly known for developer focus, but less personalized support for non-technical users</li><li>As a private company, limited transparency on financials and roadmap may concern some buyers</li></ul></div>
+              </div>
+              <div class="subsection" style="margin-top: 12px;">
+                <h4>差异化要点</h4>
+                <ul class="bullet-list"><li>Superior, human-centric customer support that is accessible and responsive</li><li>Transparent, flat-rate pricing that is easy to understand and budget for</li><li>A focus on SMB needs with a simpler, more approachable user experience</li><li>Agility and willingness to adapt to customer feedback, unlike a large, bureaucratic leader</li><li>Value for money on core payment processing without the complexity of add-on fees</li></ul>
+              </div>
+              <div class="subsection" style="margin-top: 12px;">
+                <h4>异议处理</h4>
+                <ul class="bullet-list">
+          <li><strong>Stripe has more features and a bigger ecosystem.：</strong>While Stripe offers a broader suite, our core payment processing covers the essentials reliably and at a lower total cost. We focus on doing the basics exceptionally well, and our growing integrations cover the majority of SMB needs. Plus, our team helps you set up and optimize, so you get value without the complexity.</li>
+        
+          <li><strong>Stripe is the industry standard; won't we face issues with reliability or trust if we switch?：</strong>We understand the comfort of a market leader, but our reliability is proven, and our customers stay with us because of our responsive support and transparent pricing. We're a challenger that's agile and customer-obsessed—you'll get a dedicated partner, not a ticket number.</li>
+        
+          <li><strong>Stripe's developer experience is unmatched; our team prefers their API.：</strong>We've invested in improving our API and developer tools, and many find our integration straightforward. More importantly, our support team works alongside your developers to ensure a smooth launch, something Stripe's tiered support often lacks for SMBs.</li>
+        
+          <li><strong>Stripe's pricing is competitive; why should we pay more for less?：</strong>Our pricing is actually more transparent and often lower for core processing. We don't nickel-and-dime with add-ons. You pay a flat rate and get the essentials plus exceptional support—no surprise fees as you scale.</li>
+        
+          <li><strong>Stripe has better fraud detection with Radar.：</strong>Fraud detection is important, and we offer solid, built-in tools that cover common risks. For most SMBs, our solutions are sufficient, and our support team helps you configure them. If you need advanced AI-driven fraud, we can discuss a roadmap, but you won't pay for features you don't use.</li>
+        </ul>
+              </div>
+            </div>
+          </div>
+        
+          <div class="section">
+            <div class="section-title"><h3>原始响应</h3></div>
+            <details>
+              <summary>展开 JSON</summary>
+              <pre>{
+  "competitor": "Stripe",
+  "changes_detected": [],
+  "research_results": [
+    {
+      "topic": "Financial Signals",
+      "summary": "Stripe remains a privately held company, so detailed financial disclosures are limited. However, based on the most recent publicly available data (as of early 2025), Stripe's valuation was approximately $91.5 billion following a secondary tender offer. The company has consistently reported being cash-flow positive and has seen significant growth in total payment volume, driven by both its core payments business and newer financial services offerings. No new 2026 financial results or funding rounds were detected in this research cycle.",
+      "key_findings": [
+        "Stripe's last confirmed valuation was $91.5 billion (as of early 2025), though this may have shifted in private markets.",
+        "The company has historically reported being free cash flow positive, allowing it to fund operations without external capital.",
+        "Total payment volume (TPV) has been growing year-over-year, though exact 2025/2026 figures are not publicly disclosed.",
+        "No new funding rounds or major secondary offerings were detected in the current research window."
+      ],
+      "sources": [
+        "https://example.com (Demo search result: Stripe financial results revenue 2026)",
+        "Public market reports on Stripe's secondary tender offers (2025)"
+      ],
+      "confidence": 0.6
+    },
+    {
+      "topic": "Patent and IP Activity",
+      "summary": "Stripe maintains a robust patent portfolio focused on payment processing, fraud detection, and financial infrastructure. The company has historically filed patents related to machine learning models for risk assessment, API architecture, and merchant onboarding systems. No new specific patent filings were detected in this research cycle due to the absence of real-time patent database access.",
+      "key_findings": [
+        "Stripe's existing patent portfolio covers core payment processing technologies, including methods for handling payment retries and optimizing transaction routing.",
+        "The company has filed patents in the area of machine learning-based fraud detection, which is a key competitive differentiator.",
+        "Recent patent activity (if any) could not be verified due to lack of access to live patent databases in this research cycle.",
+        "Stripe's IP strategy appears defensive and offensive, protecting its core infrastructure while potentially blocking competitors."
+      ],
+      "sources": [
+        "https://example.com (Demo search result: Stripe patent filings technology)",
+        "USPTO patent database (historical filings, not live)"
+      ],
+      "confidence": 0.4
+    },
+    {
+      "topic": "Technical Blog Posts and Engineering Direction",
+      "summary": "Stripe's engineering blog is a well-known source of technical insight, frequently publishing deep dives on distributed systems, payment reliability, and AI/ML applications. Based on historical patterns, Stripe's engineering focus has been on improving developer experience, scaling infrastructure, and applying AI to risk and support functions. No new 2026 blog posts were detected in this research cycle.",
+      "key_findings": [
+        "Stripe has historically published detailed engineering posts on topics like idempotency, API design, and handling high-scale transaction processing.",
+        "Recent engineering direction (based on 2024-2025 patterns) suggests a heavy investment in AI-powered developer tools and automated support systems.",
+        "Stripe's engineering culture emphasizes reliability and developer experience, which is reflected in their public technical content.",
+        "No new technical blog posts were detected in the current research window, limiting visibility into the latest engineering initiatives."
+      ],
+      "sources": [
+        "https://example.com (Demo search result: Stripe engineering blog technical)",
+        "stripe.com/blog (historical engineering posts)"
+      ],
+      "confidence": 0.5
+    },
+    {
+      "topic": "Open-Source Contributions and Community Activity",
+      "summary": "Stripe is an active participant in the open-source ecosystem, primarily through its SDKs and developer tools. The company maintains official libraries for multiple programming languages (Python, Ruby, Node.js, etc.) and has contributed to broader community projects. Stripe's open-source activity is largely focused on improving the developer experience around its own API, rather than leading large independent open-source projects.",
+      "key_findings": [
+        "Stripe maintains official SDKs for major programming languages, which are actively updated on GitHub.",
+        "The company has contributed to community projects related to payment processing standards and developer tooling.",
+        "Stripe's open-source strategy is primarily ecosystem-driven, aiming to reduce friction for developers integrating with its platform.",
+        "No major new open-source project launches or significant community initiatives were detected in this research cycle."
+      ],
+      "sources": [
+        "https://example.com (Demo search result: Stripe open source github contributions)",
+        "github.com/stripe (official repositories)"
+      ],
+      "confidence": 0.6
+    },
+    {
+      "topic": "Strategic Moves (Partnerships, Acquisitions, Leadership Changes)",
+      "summary": "Stripe has historically pursued strategic partnerships with major platforms (e.g., Salesforce, Shopify) and has made targeted acquisitions to expand its capabilities (e.g., TaxJar for tax compliance, Okto for fintech infrastructure). Leadership has been stable at the top, with the Collison brothers continuing to lead the company. No new 2026 partnerships, acquisitions, or leadership changes were detected in this research cycle.",
+      "key_findings": [
+        "Stripe's historical acquisition strategy has focused on filling specific product gaps, such as tax automation and financial infrastructure.",
+        "The company has formed deep integrations with major e-commerce and SaaS platforms, expanding its distribution reach.",
+        "No new strategic moves were detected in the current research window, which may indicate a period of internal focus or that announcements are pending.",
+        "Stripe's leadership team has remained consistent, with no major executive departures or appointments reported recently."
+      ],
+      "sources": [
+        "https://example.com (Demo search result: Stripe partnership acquisition news 2026)",
+        "https://example.com/news (Demo News: Stripe Announces New Product, dated 2026-04-01)"
+      ],
+      "confidence": 0.5
+    }
+  ],
+  "alerts_sent": [],
+  "quality_score": 8.5,
+  "comparison_matrix": {
+    "competitor": "Stripe",
+    "dimensions": [
+      {
+        "dimension": "Product Features",
+        "our_score": 7,
+        "competitor_score": 9,
+        "notes": "Stripe offers a comprehensive suite of payment solutions, billing, fraud detection (Radar), and financial services. Our product covers core payment processing well but lacks the breadth and depth of Stripe's feature set, particularly in advanced fraud and financial services."
+      },
+      {
+        "dimension": "Pricing &amp; Value",
+        "our_score": 8,
+        "competitor_score": 7,
+        "notes": "Our pricing is competitive, especially for SMBs, with transparent flat rates. Stripe's pricing is also transparent but can become complex with add-ons and enterprise features. We offer better value for basic processing; Stripe's value proposition increases with scale and feature usage."
+      },
+      {
+        "dimension": "User Experience / UX",
+        "our_score": 7,
+        "competitor_score": 9,
+        "notes": "Stripe is renowned for its developer-first experience, clean dashboard, and excellent API design. Our UX is functional and improving, but Stripe sets the industry standard for ease of integration and overall user experience."
+      },
+      {
+        "dimension": "Market Share &amp; Momentum",
+        "our_score": 5,
+        "competitor_score": 9,
+        "notes": "Stripe is a market leader with a $91.5B valuation, significant TPV, and strong momentum. We are a challenger with a smaller market share. While we are growing, Stripe's scale and brand recognition are far superior."
+      },
+      {
+        "dimension": "Customer Sentiment / Reviews",
+        "our_score": 7,
+        "competitor_score": 8,
+        "notes": "Stripe generally receives high praise for reliability and developer tools, though some users cite support issues. Our customers appreciate our responsive support and ease of use, but we have a smaller sample size of public reviews."
+      },
+      {
+        "dimension": "Technology &amp; Innovation",
+        "our_score": 6,
+        "competitor_score": 9,
+        "notes": "Stripe is a technology innovator, investing heavily in AI/ML for fraud detection, developer tools, and infrastructure. Their engineering blog and patent portfolio demonstrate deep technical expertise. We are solid but less innovative, focusing on incremental improvements rather than breakthrough technologies."
+      },
+      {
+        "dimension": "Ecosystem &amp; Integrations",
+        "our_score": 6,
+        "competitor_score": 9,
+        "notes": "Stripe has a vast ecosystem with deep integrations into major platforms (Shopify, Salesforce) and a robust set of SDKs and third-party apps. Our ecosystem is growing but is significantly smaller, limiting our reach and appeal to developers."
+      },
+      {
+        "dimension": "Support &amp; Documentation",
+        "our_score": 8,
+        "competitor_score": 7,
+        "notes": "We pride ourselves on excellent, responsive customer support. Stripe's documentation is extensive and high-quality, but their support is often cited as a pain point, especially for smaller merchants. We see this as a key differentiator."
+      }
+    ],
+    "overall_assessment": "Stripe is a dominant, well-funded market leader with superior technology, a vast ecosystem, and strong brand recognition. Our product is competitive in pricing and support, but we lag significantly in market share, feature breadth, and technological innovation. To compete effectively, we should focus on our strengths in customer support and value pricing, while strategically expanding our feature set and integrations to close the gap in key areas.",
+    "generated_at": "2026-09-02T09:42:35.026352"
+  },
+  "battlecard": {
+    "competitor": "Stripe",
+    "our_strengths": [
+      "Responsive, high-touch customer support that small and mid-sized merchants rave about",
+      "Transparent, flat-rate pricing that delivers clear value for SMBs without hidden add-ons",
+      "Ease of use and a clean, functional dashboard that requires minimal training",
+      "Growing ecosystem with improving integrations, backed by a customer-first approach"
+    ],
+    "our_weaknesses": [
+      "Smaller market share and brand recognition compared to Stripe's dominant position",
+      "Limited advanced features like AI-driven fraud detection and financial services",
+      "Smaller ecosystem of integrations and third-party apps",
+      "Less developer-centric UX and API design, which may deter technical buyers"
+    ],
+    "competitor_strengths": [
+      "Market leader with a $91.5B valuation, massive TPV, and strong momentum",
+      "Comprehensive feature suite including Radar fraud detection, billing, and financial services",
+      "Best-in-class developer experience with excellent API design and documentation",
+      "Vast ecosystem with deep integrations into major platforms like Shopify and Salesforce",
+      "Continuous innovation in AI/ML and infrastructure, backed by a strong patent portfolio"
+    ],
+    "competitor_weaknesses": [
+      "Support is often cited as a pain point, especially for smaller merchants",
+      "Pricing can become complex and expensive as add-ons and enterprise features are layered on",
+      "Publicly known for developer focus, but less personalized support for non-technical users",
+      "As a private company, limited transparency on financials and roadmap may concern some buyers"
+    ],
+    "key_differentiators": [
+      "Superior, human-centric customer support that is accessible and responsive",
+      "Transparent, flat-rate pricing that is easy to understand and budget for",
+      "A focus on SMB needs with a simpler, more approachable user experience",
+      "Agility and willingness to adapt to customer feedback, unlike a large, bureaucratic leader",
+      "Value for money on core payment processing without the complexity of add-on fees"
+    ],
+    "objection_handling": {
+      "Stripe has more features and a bigger ecosystem.": "While Stripe offers a broader suite, our core payment processing covers the essentials reliably and at a lower total cost. We focus on doing the basics exceptionally well, and our growing integrations cover the majority of SMB needs. Plus, our team helps you set up and optimize, so you get value without the complexity.",
+      "Stripe is the industry standard; won't we face issues with reliability or trust if we switch?": "We understand the comfort of a market leader, but our reliability is proven, and our customers stay with us because of our responsive support and transparent pricing. We're a challenger that's agile and customer-obsessed—you'll get a dedicated partner, not a ticket number.",
+      "Stripe's developer experience is unmatched; our team prefers their API.": "We've invested in improving our API and developer tools, and many find our integration straightforward. More importantly, our support team works alongside your developers to ensure a smooth launch, something Stripe's tiered support often lacks for SMBs.",
+      "Stripe's pricing is competitive; why should we pay more for less?": "Our pricing is actually more transparent and often lower for core processing. We don't nickel-and-dime with add-ons. You pay a flat rate and get the essentials plus exceptional support—no surprise fees as you scale.",
+      "Stripe has better fraud detection with Radar.": "Fraud detection is important, and we offer solid, built-in tools that cover common risks. For most SMBs, our solutions are sufficient, and our support team helps you configure them. If you need advanced AI-driven fraud, we can discuss a roadmap, but you won't pay for features you don't use."
+    },
+    "elevator_pitch": "While Stripe is the big-name player, we're the partner that puts you first. You get transparent, flat-rate pricing, a reliable core payment platform, and a support team that actually picks up the phone. For SMBs that want value without complexity, we deliver the essentials with a human touch—no hidden fees, no getting lost in the shuffle.",
+    "generated_at": "2026-09-02T09:42:43.899892"
+  }
+}</pre>
+            </details>
+          </div>
+        </section>
+        </section>
+      </main>
+    </div>
+
+    <script>
+      const form = document.getElementById("analyzeForm");
+      const submitBtn = document.getElementById("submitBtn");
+      const demoBtn = document.getElementById("demoBtn");
+      const resultArea = document.getElementById("resultArea");
+      const workflowMap = document.getElementById("workflowMap");
+      const agentGrid = document.getElementById("agentGrid");
+      const runState = document.getElementById("runState");
+      const inputSummary = document.getElementById("inputSummary");
+      const healthDot = document.getElementById("healthDot");
+      const healthText = document.getElementById("healthText");
+
+      const agentDefs = [
+        {
+          key: "monitor",
+          name: "Monitor",
+          role: "抓取网页、提取价格/招聘信号、识别页面变化",
+          output: "等待 URL 输入",
+        },
+        {
+          key: "alert",
+          name: "Alert",
+          role: "根据变化严重程度判断是否触发告警",
+          output: "等待变化结果",
+        },
+        {
+          key: "research",
+          name: "Research",
+          role: "聚合新闻、专利、技术博客和市场信号",
+          output: "等待竞品名称",
+        },
+        {
+          key: "compare",
+          name: "Compare",
+          role: "按产品、价格、市场、技术等维度评分",
+          output: "等待研究洞察",
+        },
+        {
+          key: "battlecard",
+          name: "Battlecard",
+          role: "生成销售战术卡、差异化和异议处理",
+          output: "等待对比矩阵",
+        },
+        {
+          key: "quality",
+          name: "Quality",
+          role: "检查报告质量；低于阈值时回到 Research 重试",
+          output: "等待战术卡",
+        },
+      ];
+
+      let agentState = {};
+
+      function escapeHtml(value) {
+        return String(value ?? "")
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;")
+          .replace(/'/g, "&#039;");
+      }
+
+      function parseUrls(value) {
+        return value
+          .split(/\n|,/)
+          .map((url) => url.trim())
+          .filter(Boolean);
+      }
+
+      function truncate(value, max = 120) {
+        const text = String(value || "");
+        return text.length > max ? `${text.slice(0, max)}...` : text;
+      }
+
+      function setRunState(label, status) {
+        runState.textContent = label;
+        runState.className = `status-pill ${status}`;
+      }
+
+      function resetAgents() {
+        agentState = {};
+        agentDefs.forEach((agent) => {
+          agentState[agent.key] = { status: "pending", output: agent.output };
+        });
+        renderAgents();
+        renderWorkflow();
+      }
+
+      function updateAgent(key, status, output) {
+        if (!agentState[key]) return;
+        agentState[key] = { ...agentState[key], status, output };
+        renderAgents();
+        renderWorkflow();
+      }
+
+      function statusText(status, doneText = "完成") {
+        return {
+          pending: "待执行",
+          running: "执行中",
+          done: doneText,
+          error: "失败",
+        }[status] || "待执行";
+      }
+
+      function svgNode(key, label, desc, x, y, accent) {
+        const state = agentState[key] || { status: "pending" };
+        const text = statusText(state.status);
+        return `
+          <g>
+            <rect class="node-rect ${state.status}" x="${x}" y="${y}" width="150" height="82"></rect>
+            <circle cx="${x + 18}" cy="${y + 22}" r="5" fill="${accent}"></circle>
+            <text class="node-title" x="${x + 32}" y="${y + 27}">${escapeHtml(label)}</text>
+            <text class="node-status ${state.status}" x="${x + 112}" y="${y + 27}">${escapeHtml(text)}</text>
+            <text class="node-desc" x="${x + 18}" y="${y + 53}">${escapeHtml(desc)}</text>
+          </g>
+        `;
+      }
+
+      function renderWorkflow() {
+        const reportStatus = agentState.quality?.status === "done" ? "done" : "pending";
+        const reportText = reportStatus === "done" ? "完成" : "待生成";
+        workflowMap.innerHTML = `
+          <div class="graph-canvas">
+            <svg class="dag-svg" viewBox="0 0 1080 360" role="img" aria-label="Agent workflow graph">
+              <defs>
+                <marker id="arrow" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto" markerUnits="strokeWidth">
+                  <path d="M0,0 L0,6 L8,3 z" fill="#8da0b8"></path>
+                </marker>
+                <marker id="arrowBranch" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto" markerUnits="strokeWidth">
+                  <path d="M0,0 L0,6 L8,3 z" fill="#0f8a5f"></path>
+                </marker>
+                <marker id="arrowRetry" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto" markerUnits="strokeWidth">
+                  <path d="M0,0 L0,6 L8,3 z" fill="#b66a00"></path>
+                </marker>
+              </defs>
+
+              <text class="lane-label" x="56" y="50">主分析链路</text>
+              <text class="lane-label" x="56" y="238">并行告警分支</text>
+
+              <path class="edge" marker-end="url(#arrow)" d="M206 166 C235 166 244 113 278 113"></path>
+              <path class="edge branch" marker-end="url(#arrowBranch)" d="M206 177 C238 177 244 261 278 261"></path>
+              <path class="edge" marker-end="url(#arrow)" d="M428 113 C454 113 468 113 492 113"></path>
+              <path class="edge" marker-end="url(#arrow)" d="M642 113 C668 113 682 113 706 113"></path>
+              <path class="edge" marker-end="url(#arrow)" d="M856 113 C866 113 874 113 884 113"></path>
+              <path class="edge" marker-end="url(#arrow)" d="M959 154 C959 176 959 192 959 216"></path>
+              <path class="edge retry" marker-end="url(#arrowRetry)" d="M959 72 C959 30 352 30 352 72"></path>
+
+              <text class="edge-label" x="232" y="133">fan-out</text>
+              <text class="edge-label" x="742" y="42">score &lt; threshold：回到 Research</text>
+              <text class="edge-label" x="971" y="190">pass</text>
+
+              ${svgNode("monitor", "Monitor", "抓取 URL / 识别变化", 56, 124, "#2563eb")}
+              ${svgNode("research", "Research", "市场与竞品洞察", 278, 72, "#057a8a")}
+              ${svgNode("compare", "Compare", "多维度评分矩阵", 492, 72, "#6d5bd0")}
+              ${svgNode("battlecard", "Battlecard", "销售战术卡", 706, 72, "#0f8a5f")}
+              ${svgNode("quality", "Quality", "质量门 / Reflexion", 884, 72, "#b66a00")}
+              ${svgNode("alert", "Alert", "高风险变化告警", 278, 220, "#b42318")}
+
+              <g>
+                <rect class="node-rect ${reportStatus}" x="884" y="216" width="150" height="82"></rect>
+                <circle cx="902" cy="238" r="5" fill="#0f8a5f"></circle>
+                <text class="node-title" x="916" y="243">Report</text>
+                <text class="node-status ${reportStatus}" x="996" y="243">${reportText}</text>
+                <text class="node-desc" x="902" y="269">输出完整报告</text>
+              </g>
+            </svg>
+          </div>
+          <p class="graph-caption">真实执行结构：Monitor 完成后同时进入 Alert 和 Research；Research 链路产出报告，Quality 不达标时会触发 Reflexion 回路重新研究。</p>
+        `;
+      }
+
+      function renderAgents() {
+        agentGrid.innerHTML = agentDefs.map((agent) => {
+          const state = agentState[agent.key] || { status: "pending", output: agent.output };
+          const statusText = {
+            pending: "待执行",
+            running: "执行中",
+            done: "已完成",
+            error: "失败",
+          }[state.status] || "待执行";
+
+          return `
+            <article class="agent-card">
+              <div class="agent-head">
+                <h4 class="agent-name">${escapeHtml(agent.name)} Agent</h4>
+                <span class="status-pill ${state.status}">${statusText}</span>
+              </div>
+              <div class="agent-body">
+                <p>${escapeHtml(agent.role)}</p>
+                <p><strong>产出：</strong>${escapeHtml(state.output)}</p>
+              </div>
+            </article>
+          `;
+        }).join("");
+      }
+
+      function renderInputSummary(competitor, urls) {
+        inputSummary.innerHTML = `
+          <span>当前任务：${escapeHtml(competitor || "-")}</span>
+          ${urls.map((url) => `<span class="url-chip">${escapeHtml(url)}</span>`).join("")}
+        `;
+      }
+
+      function renderList(items) {
+        if (!items || !items.length) return "<p>暂无数据</p>";
+        return `<ul class="bullet-list">${items.map((item) => `<li>${escapeHtml(item)}</li>`).join("")}</ul>`;
+      }
+
+      function scoreBar(score, type = "") {
+        const value = Math.max(0, Math.min(10, Number(score) || 0));
+        return `
+          <div class="score-bar">
+            <span class="score-num">${value.toFixed(1)}</span>
+            <span class="bar-track"><span class="bar-fill ${type}" style="width: ${value * 10}%"></span></span>
+          </div>
+        `;
+      }
+
+      function buildModuleNarrative(data) {
+        const changes = data.changes_detected || [];
+        const insights = data.research_results || [];
+        const matrix = data.comparison_matrix || {};
+        const battlecard = data.battlecard || {};
+        const dimensions = Array.isArray(matrix.dimensions) ? matrix.dimensions : [];
+        const alerts = data.alerts_sent || [];
+
+        return `
+          <div class="section">
+            <div class="section-title"><h3>模块处理说明</h3></div>
+            <div class="section-body">
+              <div class="stage-line">
+                <span class="stage-dot">1</span>
+                <div class="stage-copy">
+                  <strong>Monitor Agent</strong>
+                  <span>检查 ${changes.length} 条变化记录，输出变化类型、严重程度、摘要和来源 URL。</span>
+                </div>
+              </div>
+              <div class="stage-line">
+                <span class="stage-dot">2</span>
+                <div class="stage-copy">
+                  <strong>Alert Agent</strong>
+                  <span>评估变化风险，当前生成 ${alerts.length} 条告警。</span>
+                </div>
+              </div>
+              <div class="stage-line">
+                <span class="stage-dot">3</span>
+                <div class="stage-copy">
+                  <strong>Research Agent</strong>
+                  <span>围绕竞品聚合外部信号，形成 ${insights.length} 条研究洞察。</span>
+                </div>
+              </div>
+              <div class="stage-line">
+                <span class="stage-dot">4</span>
+                <div class="stage-copy">
+                  <strong>Compare Agent</strong>
+                  <span>按 ${dimensions.length} 个维度生成我方与竞品评分，并给出总体判断。</span>
+                </div>
+              </div>
+              <div class="stage-line">
+                <span class="stage-dot">5</span>
+                <div class="stage-copy">
+                  <strong>Battlecard + Quality</strong>
+                  <span>整理销售话术、优势弱点、异议处理，并得到质量评分 ${Number(data.quality_score || 0).toFixed(1)}。</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        `;
+      }
+
+      function renderChanges(changes) {
+        const items = (changes || []).map((change) => `
+          <li class="item">
+            <div class="item-title">
+              <span>${escapeHtml(change.title || change.change_type || "变化记录")}</span>
+              <span class="pill ${escapeHtml(change.severity || "medium")}">${escapeHtml(change.severity || "medium")}</span>
+            </div>
+            <p>${escapeHtml(change.summary || "")}</p>
+            ${change.url ? `<p><a href="${escapeHtml(change.url)}" target="_blank" rel="noreferrer">${escapeHtml(change.url)}</a></p>` : ""}
+          </li>
+        `).join("");
+
+        return `
+          <div class="section">
+            <div class="section-title"><h3>变化监控</h3><span class="pill">${(changes || []).length} 条</span></div>
+            <div class="section-body">${items ? `<ul class="list">${items}</ul>` : "<p>暂无变化记录</p>"}</div>
+          </div>
+        `;
+      }
+
+      function renderResearch(insights) {
+        const items = (insights || []).map((insight) => `
+          <li class="item">
+            <div class="item-title">
+              <span>${escapeHtml(insight.topic || "研究主题")}</span>
+              <span class="pill">置信度 ${Math.round((Number(insight.confidence) || 0) * 100)}%</span>
+            </div>
+            <p>${escapeHtml(insight.summary || "")}</p>
+            ${renderList(insight.key_findings || [])}
+          </li>
+        `).join("");
+
+        return `
+          <div class="section">
+            <div class="section-title"><h3>研究洞察</h3><span class="pill">${(insights || []).length} 条</span></div>
+            <div class="section-body">${items ? `<ul class="list">${items}</ul>` : "<p>暂无研究洞察</p>"}</div>
+          </div>
+        `;
+      }
+
+      function renderComparison(matrix) {
+        const dimensions = matrix && Array.isArray(matrix.dimensions) ? matrix.dimensions : [];
+        const rows = dimensions.map((row) => `
+          <tr>
+            <td>${escapeHtml(row.dimension)}</td>
+            <td class="score-cell">${scoreBar(row.our_score)}</td>
+            <td class="score-cell">${scoreBar(row.competitor_score, "competitor")}</td>
+            <td>${escapeHtml(row.notes || "")}</td>
+          </tr>
+        `).join("");
+
+        return `
+          <div class="section">
+            <div class="section-title"><h3>竞品对比矩阵</h3><span class="pill">${dimensions.length} 维度</span></div>
+            <div class="section-body">
+              ${rows ? `
+                <div class="table-wrap">
+                  <table>
+                    <thead>
+                      <tr>
+                        <th>维度</th>
+                        <th>我方</th>
+                        <th>竞品</th>
+                        <th>判断依据</th>
+                      </tr>
+                    </thead>
+                    <tbody>${rows}</tbody>
+                  </table>
+                </div>
+              ` : "<p>暂无对比数据</p>"}
+              ${matrix && matrix.overall_assessment ? `<p class="pitch">${escapeHtml(matrix.overall_assessment)}</p>` : ""}
+            </div>
+          </div>
+        `;
+      }
+
+      function renderBattlecard(card) {
+        if (!card) {
+          return `<div class="section"><div class="section-title"><h3>销售战术卡</h3></div><div class="section-body"><p>暂无战术卡</p></div></div>`;
+        }
+
+        const objections = Object.entries(card.objection_handling || {}).map(([question, answer]) => `
+          <li><strong>${escapeHtml(question)}：</strong>${escapeHtml(answer)}</li>
+        `).join("");
+
+        return `
+          <div class="section">
+            <div class="section-title"><h3>销售战术卡</h3><span class="pill">Battlecard</span></div>
+            <div class="section-body">
+              ${card.elevator_pitch ? `<p class="pitch">${escapeHtml(card.elevator_pitch)}</p>` : ""}
+              <div class="two-col" style="margin-top: 12px;">
+                <div class="subsection"><h4>我方优势</h4>${renderList(card.our_strengths || [])}</div>
+                <div class="subsection"><h4>我方短板</h4>${renderList(card.our_weaknesses || [])}</div>
+                <div class="subsection"><h4>竞品优势</h4>${renderList(card.competitor_strengths || [])}</div>
+                <div class="subsection"><h4>竞品弱点</h4>${renderList(card.competitor_weaknesses || [])}</div>
+              </div>
+              <div class="subsection" style="margin-top: 12px;">
+                <h4>差异化要点</h4>
+                ${renderList(card.key_differentiators || [])}
+              </div>
+              <div class="subsection" style="margin-top: 12px;">
+                <h4>异议处理</h4>
+                ${objections ? `<ul class="bullet-list">${objections}</ul>` : "<p>暂无异议处理</p>"}
+              </div>
+            </div>
+          </div>
+        `;
+      }
+
+      function renderReport(data) {
+        const changes = data.changes_detected || [];
+        const insights = data.research_results || [];
+        const matrix = data.comparison_matrix || {};
+        const dimensions = Array.isArray(matrix.dimensions) ? matrix.dimensions : [];
+        const quality = Number(data.quality_score || 0);
+        const card = data.battlecard || {};
+
+        resultArea.innerHTML = `
+          <div class="metrics-grid">
+            <div class="metric">
+              <div class="metric-label">竞品</div>
+              <div class="metric-value">${escapeHtml(data.competitor || "-")}</div>
+              <div class="metric-note">本次分析对象</div>
+            </div>
+            <div class="metric">
+              <div class="metric-label">变化记录</div>
+              <div class="metric-value">${changes.length}</div>
+              <div class="metric-note">页面监控输出</div>
+            </div>
+            <div class="metric">
+              <div class="metric-label">研究洞察</div>
+              <div class="metric-value">${insights.length}</div>
+              <div class="metric-note">外部情报归纳</div>
+            </div>
+            <div class="metric">
+              <div class="metric-label">质量评分</div>
+              <div class="metric-value">${quality.toFixed(1)}</div>
+              <div class="metric-note">${dimensions.length} 个评分维度</div>
+            </div>
+          </div>
+          ${buildModuleNarrative(data)}
+          ${renderChanges(changes)}
+          ${renderResearch(insights)}
+          ${renderComparison(matrix)}
+          ${renderBattlecard(card)}
+          <div class="section">
+            <div class="section-title"><h3>原始响应</h3></div>
+            <details>
+              <summary>展开 JSON</summary>
+              <pre>${escapeHtml(JSON.stringify(data, null, 2))}</pre>
+            </details>
+          </div>
+        `;
+      }
+
+      function renderRunning() {
+        resultArea.innerHTML = `
+          <div class="empty-state">
+            <div>
+              <h2>正在分析</h2>
+              <p>每个 Agent 完成后，上方执行轨迹会更新它的处理结果；完整报告会在流程结束后生成。</p>
+            </div>
+          </div>
+        `;
+      }
+
+      function renderError(message) {
+        setRunState("失败", "error");
+        resultArea.innerHTML = `
+          <div class="section">
+            <div class="section-title"><h3>分析失败</h3></div>
+            <div class="section-body">
+              <div class="error">${escapeHtml(message)}</div>
+            </div>
+          </div>
+        `;
+      }
+
+      function mergeNodeOutput(state, nodeName, output) {
+        if (!output || typeof output !== "object") return state;
+        if (Array.isArray(output.changes_detected)) {
+          state.changes_detected = [...(state.changes_detected || []), ...output.changes_detected];
+          updateAgent("monitor", "done", `发现 ${output.changes_detected.length} 条变化`);
+        }
+        if (Array.isArray(output.alerts_sent)) {
+          state.alerts_sent = [...(state.alerts_sent || []), ...output.alerts_sent];
+          updateAgent("alert", "done", `触发 ${output.alerts_sent.length} 条告警`);
+        }
+        if (Array.isArray(output.research_results)) {
+          state.research_results = [...(state.research_results || []), ...output.research_results];
+          const first = output.research_results[0];
+          updateAgent("research", "done", first ? truncate(first.summary) : "暂无研究洞察");
+        }
+        if (output.comparison_matrix) {
+          state.comparison_matrix = output.comparison_matrix;
+          const count = Array.isArray(output.comparison_matrix.dimensions) ? output.comparison_matrix.dimensions.length : 0;
+          updateAgent("compare", "done", `完成 ${count} 个维度评分`);
+        }
+        if (output.battlecard) {
+          state.battlecard = output.battlecard;
+          updateAgent("battlecard", "done", truncate(output.battlecard.elevator_pitch || "已生成销售战术卡"));
+        }
+        if (typeof output.quality_score === "number") {
+          state.quality_score = output.quality_score;
+          updateAgent("quality", "done", `质量评分 ${output.quality_score.toFixed(1)}，通过阈值检查`);
+        }
+        state.competitor = state.competitor || output.competitor;
+        return state;
+      }
+
+      async function analyzeWithStream(payload) {
+        const response = await fetch("/analyze/stream", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(payload),
+        });
+        if (!response.ok || !response.body) throw new Error("流式分析不可用");
+
+        const reader = response.body.getReader();
+        const decoder = new TextDecoder();
+        let buffer = "";
+        const state = {
+          competitor: payload.competitor,
+          changes_detected: [],
+          research_results: [],
+          alerts_sent: [],
+          quality_score: 0,
+        };
+
+        updateAgent("monitor", "running", "正在抓取和解析页面");
+        updateAgent("alert", "pending", "等待变化结果");
+        updateAgent("research", "pending", "等待监控结果");
+        updateAgent("compare", "pending", "等待研究结果");
+        updateAgent("battlecard", "pending", "等待对比矩阵");
+        updateAgent("quality", "pending", "等待战术卡");
+
+        while (true) {
+          const { value, done } = await reader.read();
+          if (done) break;
+          buffer += decoder.decode(value, { stream: true });
+          const events = buffer.split(/\r?\n\r?\n/);
+          buffer = events.pop() || "";
+
+          for (const rawEvent of events) {
+            const name = (rawEvent.match(/^event:\s*(.+?)\r?$/m) || [])[1];
+            const dataLine = (rawEvent.match(/^data:\s*(.+?)\r?$/m) || [])[1];
+            if (!name || !dataLine) continue;
+
+            if (name === "error") {
+              const err = JSON.parse(dataLine);
+              throw new Error(err.error || "分析失败");
+            }
+
+            const output = JSON.parse(dataLine);
+            if (name === "monitor") {
+              updateAgent("alert", "running", "正在评估告警条件");
+              updateAgent("research", "running", "正在聚合市场情报");
+            }
+            if (name === "research") updateAgent("compare", "running", "正在生成竞品对比");
+            if (name === "compare") updateAgent("battlecard", "running", "正在整理销售战术卡");
+            if (name === "battlecard") updateAgent("quality", "running", "正在检查报告质量");
+            mergeNodeOutput(state, name, output);
+          }
+        }
+
+        return state;
+      }
+
+      async function analyzeFallback(payload) {
+        const response = await fetch("/analyze", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(payload),
+        });
+        const data = await response.json();
+        if (!response.ok) throw new Error(data.detail || "分析请求失败");
+        updateAgent("monitor", "done", `发现 ${(data.changes_detected || []).length} 条变化`);
+        updateAgent("alert", "done", `触发 ${(data.alerts_sent || []).length} 条告警`);
+        updateAgent("research", "done", `形成 ${(data.research_results || []).length} 条研究洞察`);
+        updateAgent("compare", "done", `完成 ${((data.comparison_matrix || {}).dimensions || []).length} 个维度评分`);
+        updateAgent("battlecard", "done", "已生成销售战术卡");
+        updateAgent("quality", "done", `质量评分 ${Number(data.quality_score || 0).toFixed(1)}`);
+        return data;
+      }
+
+      async function checkHealth() {
+        try {
+          const res = await fetch("/health");
+          if (!res.ok) throw new Error("health check failed");
+          const data = await res.json();
+          healthDot.classList.add("ok");
+          healthText.textContent = `服务可用 ${new Date(data.timestamp).toLocaleTimeString()}`;
+        } catch (error) {
+          healthDot.classList.remove("ok");
+          healthText.textContent = "服务不可用";
+        }
+      }
+
+      demoBtn.addEventListener("click", () => {
+        document.getElementById("competitor").value = "Stripe";
+        document.getElementById("urls").value = "https://stripe.com/pricing\nhttps://stripe.com/blog";
+      });
+
+      form.addEventListener("submit", async (event) => {
+        event.preventDefault();
+        const competitor = document.getElementById("competitor").value.trim();
+        const urls = parseUrls(document.getElementById("urls").value);
+
+        if (!competitor || !urls.length) {
+          renderError("请填写竞品名称和至少一个 URL。");
+          return;
+        }
+
+        resetAgents();
+        renderInputSummary(competitor, urls);
+        renderRunning();
+        setRunState("执行中", "running");
+        submitBtn.disabled = true;
+        submitBtn.textContent = "分析中";
+
+        try {
+          let data;
+          try {
+            data = await analyzeWithStream({ competitor, urls });
+          } catch (streamError) {
+            data = await analyzeFallback({ competitor, urls });
+          }
+          setRunState("已完成", "done");
+          renderReport(data);
+        } catch (error) {
+          renderError(error.message || "分析请求失败");
+        } finally {
+          submitBtn.disabled = false;
+          submitBtn.textContent = "开始分析";
+        }
+      });
+
+      resetAgents();
+      checkHealth();
+      window.setInterval(checkHealth, 30000);
+    </script>
+  
+
+</body><div id="immersive-translate-browser-popup" style="all: initial"><template shadowrootmode="open"><style>/** 基础色阶定义 **/
+:root,
+#mount[data-theme="light"],
+#mount:not([data-theme="dark"]) {
+  /* 中性灰阶（light） */
+  --c-00: #000000;
+  --c-22: #222222;
+  --c-33: #333333;
+  --c-66: #666666;
+  --c-83: #838383;
+  --c-99: #999999;
+  --c-c7: #c7c7c7;
+  --c-cc: #cccccc;
+  --c-e6: #e6e6e6;
+  --c-f5: #f5f5f5;
+  --c-ff: #ffffff;
+  /* 品牌主色阶（light） */
+  --p-main: #ea4c89;
+  --p-hover: #ec5e95;
+  --p-active: #e34a85;
+  --p-special: #ee71a2;
+  --p-disabled: #f4a5c4;
+  --p-text-disabled: #f9c9dc;
+  --p-weak: #fdedf3;
+  /* Surface 层级（light，TC 填充-1） */
+  --s-1: #f3f5f6;
+  --s-1-hover: #f6f8f9;
+  --s-1-active: #edf1f2;
+  --s-1-weak: #fafbfb;
+  /* 输入/边框（light，TC 填充-2） */
+  --input-bg-base: #fafbfc;
+  --input-border: #ecf0f7;
+  --input-border-strong: #e0e0e6;
+  --input-bg-strong: #fafdff;
+}
+
+:root[data-theme="dark"],
+[data-theme="dark"] {
+  /* 中性灰阶（dark） */
+  --c-00: #ffffff;
+  --c-22: #dbdbdb;
+  --c-33: #dbdbdb;
+  --c-66: #b3b3b3;
+  --c-83: #838383;
+  --c-99: #707070;
+  --c-c7: #666666;
+  --c-cc: #5c5c5c;
+  --c-e6: #3b3b3b;
+  --c-f5: #262626;
+  --c-ff: #222222;
+  /* 品牌主色阶（dark） */
+  --p-main: #e23c7c;
+  --p-hover: #ea4c89;
+  --p-active: #d5467d;
+  --p-special: #a93a65;
+  --p-disabled: #7e2f4d;
+  --p-text-disabled: #522335;
+  --p-weak: #26171d;
+  /* Surface 层级（dark，TC 填充-1） */
+  --s-1: #2d2e2f;
+  --s-1-hover: #323434;
+  --s-1-active: #202121;
+  --s-1-weak: #262627;
+  /* 输入/边框（dark，TC 填充-2） */
+  --input-bg-base: #2b2d30;
+  --input-border: #3e434b;
+  --input-border-strong: #43474b;
+  --input-bg-strong: #1f2123;
+}
+
+:root,
+#mount [data-theme] {
+  /* 业务/通用变量引用色阶（全局可见，含 Shadow DOM） */
+  --primary: var(--p-main);
+  --primary-hover: var(--p-hover);
+  --primary-inverse: #fff;
+  --modal-background: var(--s-1);
+  --modal-border: var(--input-border);
+  --modal-text: var(--c-22);
+  --modal-text-secondary: var(--c-66);
+  --modal-error: var(--p-main);
+  --modal-required: #f53f3f;
+  --modal-success: #68cd52;
+  --modal-button-background: var(--p-main);
+  --modal-button-text: var(--c-ff);
+  --modal-input-background: var(--input-bg-base);
+  --modal-check-color: var(--p-main);
+  --background-color: var(--c-ff);
+  --background-light-green: var(--s-1-weak, #f5f7f9);
+  --text-black-2: var(--c-22);
+  --text-gray-2: var(--c-22);
+  --text-gray-6: var(--c-66);
+  --text-gray-9: var(--c-99);
+  --text-gray-c2: var(--c-c7);
+  --switch-background-color: var(--c-c7, hsl(205deg, 16%, 77%));
+  --float-ball-more-button-border-color: var(--c-f5, #f6f6f6);
+  --float-ball-more-button-background-color: var(--c-ff);
+  --float-ball-more-button-hover-color: var(--p-weak);
+  --float-ball-more-button-svg-color: #6c6f73;
+  --service-bg-hover: var(--s-1-hover, #f7faff);
+  --service-bg: var(--s-1-weak, #fafbfb);
+}
+
+#mount {
+  --font-family: system-ui, -apple-system, "Segoe UI", "Roboto", "Ubuntu",
+    "Cantarell", "Noto Sans", sans-serif, "Apple Color Emoji", "Segoe UI Emoji",
+    "Segoe UI Symbol", "Noto Color Emoji";
+  /* PC/H5 兼容的字号、间距、圆角、阴影变量 */
+  --f-12: 12px;
+  --f-14: 14px;
+  --f-15: 15px;
+  --f-16: 16px;
+  --f-18: 18px;
+  --f-20: 20px;
+  --space-4: 4px;
+  --space-6: 6px;
+  --space-8: 8px;
+  --space-12: 12px;
+  --space-16: 16px;
+  --space-18: 18px;
+  --space-24: 24px;
+  --radius-8: 8px;
+  --radius-12: 12px;
+  --radius-16: 16px;
+  --control-height-lg: 44px;
+  --width-28: 28px;
+  --width-24: 24px;
+  --width-20: 20px;
+  --width-18: 18px;
+  --width-16: 16px;
+  --width-label-md: 56px;
+  --shadow-lg: 0 18px 48px rgba(0, 0, 0, 0.12);
+
+  /* 常规变量 */
+  --line-height: 1.5;
+  --font-weight: 400;
+  --font-size: 16px;
+  --border-radius: 4px;
+  --border-width: 2px;
+  --outline-width: 3px;
+  --spacing: 16px;
+  --typography-spacing-vertical: 24px;
+  --block-spacing-vertical: calc(var(--spacing) * 2);
+  --block-spacing-horizontal: var(--spacing);
+  --grid-spacing-vertical: 0;
+  --grid-spacing-horizontal: var(--spacing);
+  --form-element-spacing-vertical: 12px;
+  --form-element-spacing-horizontal: 16px;
+  --nav-element-spacing-vertical: 16px;
+  --nav-element-spacing-horizontal: 8px;
+  --nav-link-spacing-vertical: 8px;
+  --nav-link-spacing-horizontal: 8px;
+  --form-label-font-weight: var(--font-weight);
+  --transition: 0.2s ease-in-out;
+  --modal-overlay-backdrop-filter: blur(4px);
+  --switch-color: var(--primary-inverse);
+  --switch-checked-background-color: var(--primary);
+  --icon-xia: url("data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMTYiIGhlaWdodD0iMTYiIHZpZXdCb3g9IjAgMCAxNiAxNiIgZmlsbD0ibm9uZSIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj4KPGcgaWQ9IkZyYW1lIj4KPHBhdGggaWQ9IlZlY3RvciIgZD0iTTguMDAyOTEgOS42Nzk4M0wzLjgzMzM5IDUuNTEyMjFMMy4wMjUzOSA2LjMxOTgzTDguMDAzMjkgMTEuMjk1MUwxMi45NzYyIDYuMzE5ODNMMTIuMTY3OSA1LjUxMjIxTDguMDAyOTEgOS42Nzk4M1oiIGZpbGw9IiM4MzgzODMiLz4KPC9nPgo8L3N2Zz4K");
+  /* 兼容旧变量：主色直接引用品牌主色阶 */
+  --primary: var(--p-main);
+  --primary-hover: var(--p-hover);
+  --primary-inverse: #fff;
+  /* Modal 业务变量引用色阶 */
+  --modal-background: var(--s-1);
+  --modal-border: var(--input-border);
+  --modal-text: var(--c-22);
+  --modal-text-secondary: var(--c-66);
+  --modal-error: var(--p-main);
+  --modal-required: #f53f3f;
+  --modal-success: #68cd52;
+  --modal-button-background: var(--p-main);
+  --modal-button-text: var(--c-ff);
+  --modal-input-background: var(--input-bg-base);
+  --modal-check-color: var(--p-main);
+  --background-color: var(--c-ff);
+  --background-light-green: var(--s-1-weak, #f5f7f9);
+  --text-black-2: var(--c-22);
+  --text-gray-2: var(--c-22);
+  --text-gray-6: var(--c-66);
+  --text-gray-9: var(--c-99);
+  --text-gray-c2: var(--c-c7);
+  --switch-background-color: var(--c-c7, hsl(205deg, 16%, 77%));
+  --float-ball-more-button-border-color: var(--c-f5, #f6f6f6);
+  --float-ball-more-button-background-color: var(--c-ff);
+  --float-ball-more-button-hover-color: var(--p-weak);
+  --float-ball-more-button-svg-color: #6c6f73;
+  --service-bg-hover: var(--s-1-hover, #f7faff);
+  --service-bg: var(--s-1-weak, #fafbfb);
+  line-height: var(--line-height);
+  font-family: var(--font-family);
+  font-size: var(--font-size);
+}
+
+@media (max-width: 480px) {
+  :root,
+  #mount {
+    --f-12: 10px;
+    --f-14: 12px;
+    --f-15: 13px;
+    --f-16: 14px;
+    --f-18: 16px;
+    --f-20: 18px;
+    --space-4: 4px;
+    --space-6: 4px;
+    --space-8: 6px;
+    --space-12: 8px;
+    --space-16: 12px;
+    --space-18: 14px;
+    --space-24: 18px;
+    --radius-8: 6px;
+    --radius-12: 10px;
+    --radius-16: 12px;
+    --control-height-lg: 38px;
+    --shadow-lg: 0 12px 32px rgba(0, 0, 0, 0.1);
+    --width-28: 24px;
+    --width-24: 20px;
+    --width-20: 16px;
+    --width-18: 14px;
+    --width-16: 12px;
+    --width-label-md: 52px;
+  }
+}
+
+#mount * {
+  box-sizing: border-box;
+}
+
+[hidden] {
+  display: none !important;
+}
+
+:where(#mount) a,
+:where(#mount) [role="link"] {
+  --color: var(--primary);
+  --background-color: transparent;
+  outline: none;
+  background-color: var(--background-color);
+  color: var(--color);
+  -webkit-text-decoration: var(--text-decoration);
+  text-decoration: var(--text-decoration);
+  transition: background-color var(--transition), color var(--transition),
+    box-shadow var(--transition), -webkit-text-decoration var(--transition);
+  transition: background-color var(--transition), color var(--transition),
+    text-decoration var(--transition), box-shadow var(--transition);
+  transition: background-color var(--transition), color var(--transition),
+    text-decoration var(--transition), box-shadow var(--transition),
+    -webkit-text-decoration var(--transition);
+}
+:where(#mount) a:is([aria-current], :hover, :active, :focus),
+:where(#mount) [role="link"]:is([aria-current], :hover, :active, :focus) {
+  --color: var(--primary-hover);
+  --text-decoration: underline;
+}
+
+:where(#mount) label {
+  font-size: 13px;
+  line-height: 1.3;
+  color: var(--text-gray-2, #222222);
+}
+
+:where(#mount) button {
+  width: 100%;
+  font-family: inherit;
+  font-size: 15px;
+  line-height: 1.3;
+  min-height: 44px;
+  border-radius: 12px;
+  padding: 0 14px;
+  border: none;
+  background-color: var(--primary, #ea4c89);
+  color: #ffffff;
+  cursor: pointer;
+  transition: background-color 0.2s ease, box-shadow 0.2s ease, color 0.2s ease;
+}
+
+:where(#mount) button:hover {
+  background-color: var(--primary-hover, #f082ac);
+}
+
+:where(#mount) button:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+:where(#mount) select,
+:where(#mount) input,
+:where(#mount) textarea {
+  font-family: inherit;
+  color: var(--text-gray-2, #222222);
+}
+
+:where(#mount) select {
+  appearance: none;
+  -webkit-appearance: none;
+  -moz-appearance: none;
+  font-family: inherit;
+  color: var(--text-gray-2, inherit);
+  font-size: 13px;
+  line-height: 1.3;
+  outline: none;
+  padding: 8px 16px;
+  border: none;
+  border-radius: 12px;
+  background-color: var(--popup-item-background-color, transparent);
+  background-image: var(--icon-xia, none);
+  background-repeat: no-repeat;
+  background-position: center right 12px;
+  background-size: 16px auto;
+  cursor: pointer;
+}
+
+:where(#mount) input[type="checkbox"] {
+  accent-color: var(--primary, #ea4c89);
+}
+
+[type="checkbox"],
+[type="radio"] {
+  -webkit-appearance: none;
+  -moz-appearance: none;
+  appearance: none;
+  width: 1.25em;
+  height: 1.25em;
+  margin-top: -0.125em;
+  margin-right: 0.375em;
+  margin-left: 0;
+  -webkit-margin-start: 0;
+  margin-inline-start: 0;
+  -webkit-margin-end: 0.375em;
+  margin-inline-end: 0.375em;
+  border-width: var(--border-width);
+  font-size: inherit;
+  vertical-align: middle;
+  cursor: pointer;
+}
+[type="checkbox"]::-ms-check,
+[type="radio"]::-ms-check {
+  display: none;
+}
+[type="checkbox"]:checked,
+[type="checkbox"]:checked:active,
+[type="checkbox"]:checked:focus,
+[type="radio"]:checked,
+[type="radio"]:checked:active,
+[type="radio"]:checked:focus {
+  --background-color: var(--primary);
+  --border-color: var(--primary);
+  background-image: var(--icon-checkbox);
+  background-position: center;
+  background-size: 0.75em auto;
+  background-repeat: no-repeat;
+}
+[type="checkbox"] ~ label,
+[type="radio"] ~ label {
+  display: inline-block;
+  margin-right: 0.375em;
+  margin-bottom: 0;
+  cursor: pointer;
+}
+
+[type="checkbox"]:indeterminate {
+  --background-color: var(--primary);
+  --border-color: var(--primary);
+  background-image: var(--icon-minus);
+  background-position: center;
+  background-size: 0.75em auto;
+  background-repeat: no-repeat;
+}
+
+[type="radio"] {
+  border-radius: 50%;
+}
+[type="radio"]:checked,
+[type="radio"]:checked:active,
+[type="radio"]:checked:focus {
+  --background-color: var(--primary-inverse);
+  border-width: 0.35em;
+  background-image: none;
+}
+
+:where(#mount) [type="checkbox"][role="switch"] {
+  --background-color: var(--switch-background-color);
+  --border-color: var(--switch-background-color);
+  --color: var(--switch-color);
+  width: 2.25em;
+  height: 1.25em;
+  border: var(--border-width) solid var(--border-color);
+  border-radius: 1.25em;
+  background-color: var(--background-color);
+  line-height: 1.25em;
+}
+:where(#mount) [type="checkbox"][role="switch"]:focus {
+  --background-color: var(--switch-background-color);
+  --border-color: var(--switch-background-color);
+}
+:where(#mount) [type="checkbox"][role="switch"]:checked {
+  --background-color: var(--switch-checked-background-color);
+  --border-color: var(--switch-checked-background-color);
+}
+:where(#mount) [type="checkbox"][role="switch"]:before {
+  display: block;
+  width: calc(1.25em - (var(--border-width) * 2));
+  height: 100%;
+  border-radius: 50%;
+  background-color: var(--color);
+  content: "";
+  transition: margin 0.1s ease-in-out;
+}
+:where(#mount) [type="checkbox"][role="switch"]:checked {
+  background-image: none;
+}
+:where(#mount) [type="checkbox"][role="switch"]:checked::before {
+  margin-left: calc(1.125em - var(--border-width));
+  -webkit-margin-start: calc(1.125em - var(--border-width));
+  margin-inline-start: calc(1.125em - var(--border-width));
+}
+
+:where(#mount) [type="checkbox"][aria-invalid="false"],
+:where(#mount) [type="checkbox"]:checked[aria-invalid="false"],
+:where(#mount) [type="radio"][aria-invalid="false"],
+:where(#mount) [type="radio"]:checked[aria-invalid="false"],
+:where(#mount) [type="checkbox"][role="switch"][aria-invalid="false"],
+:where(#mount) [type="checkbox"][role="switch"]:checked[aria-invalid="false"] {
+  --border-color: var(--form-element-valid-border-color);
+}
+:where(#mount) [type="checkbox"][aria-invalid="true"],
+:where(#mount) [type="checkbox"]:checked[aria-invalid="true"],
+:where(#mount) [type="radio"][aria-invalid="true"],
+:where(#mount) [type="radio"]:checked[aria-invalid="true"],
+:where(#mount) [type="checkbox"][role="switch"][aria-invalid="true"],
+:where(#mount) [type="checkbox"][role="switch"]:checked[aria-invalid="true"] {
+  --border-color: var(--form-element-invalid-border-color);
+}
+
+.text-black {
+  color: var(--text-black-2);
+}
+
+.text-gray-2 {
+  color: var(--text-gray-2);
+}
+
+.text-gray-6 {
+  color: var(--text-gray-6);
+}
+
+.text-gray-9 {
+  color: var(--text-gray-9);
+}
+
+.text-gray-c2 {
+  color: var(--text-gray-c2);
+}
+
+.pt-4 {
+  padding-top: 16px;
+}
+
+.p-2 {
+  padding: 8px;
+}
+
+.pl-5 {
+  padding-left: 48px;
+}
+
+.p-0 {
+  padding: 0;
+}
+
+.pl-2 {
+  padding-left: 8px;
+}
+
+.pl-4 {
+  padding-left: 24px;
+}
+
+.pt-2 {
+  padding-top: 8px;
+}
+
+.pb-2 {
+  padding-bottom: 8px;
+}
+
+.pb-4 {
+  padding-bottom: 16px;
+}
+
+.pb-5 {
+  padding-bottom: 20px;
+}
+
+.pr-5 {
+  padding-right: 48px;
+}
+
+.text-sm {
+  font-size: 13px;
+}
+
+.text-base {
+  font-size: 16px;
+}
+
+.w-full {
+  width: 100%;
+}
+
+.flex {
+  display: flex;
+}
+
+.flex-row {
+  flex-direction: row;
+}
+
+.flex-wrap {
+  flex-wrap: wrap;
+}
+
+.flex-end {
+  justify-content: flex-end;
+}
+
+.flex-grow {
+  flex-grow: 1;
+}
+
+.justify-between {
+  justify-content: space-between;
+}
+
+.mb-0 {
+  margin-bottom: 0px;
+}
+
+.mb-2 {
+  margin-bottom: 8px;
+}
+
+.mb-4 {
+  margin-bottom: 16px;
+}
+
+.mb-3 {
+  margin-bottom: 12px;
+}
+
+.inline-block {
+  display: inline-block;
+}
+
+.py-2 {
+  padding-top: 8px;
+  padding-bottom: 8px;
+}
+
+.py-2-5 {
+  padding-top: 6px;
+  padding-bottom: 6px;
+}
+
+.mt-0 {
+  margin-top: 0;
+}
+
+.mt-2 {
+  margin-top: 8px;
+}
+
+.mt-3 {
+  margin-top: 12px;
+}
+
+.mt-4 {
+  margin-top: 16px;
+}
+
+.mt-5 {
+  margin-top: 20px;
+}
+
+.mt-6 {
+  margin-top: 24px;
+}
+
+.mb-1 {
+  margin-bottom: 4px;
+}
+
+.ml-4 {
+  margin-left: 24px;
+}
+
+.ml-3 {
+  margin-left: 16px;
+}
+
+.ml-2 {
+  margin-left: 8px;
+}
+
+.ml-1 {
+  margin-left: 4px;
+}
+
+.mr-1 {
+  margin-right: 4px;
+}
+
+.mr-2 {
+  margin-right: 8px;
+}
+
+.mr-3 {
+  margin-right: 16px;
+}
+
+.mx-2 {
+  margin-left: 8px;
+  margin-right: 8px;
+}
+
+.pl-3 {
+  padding-left: 12px;
+}
+
+.pr-3 {
+  padding-right: 12px;
+}
+
+.p-3 {
+  padding: 12px;
+}
+
+.px-1 {
+  padding-left: 4px;
+  padding-right: 4px;
+}
+
+.px-3 {
+  padding-left: 12px;
+  padding-right: 12px;
+}
+
+.pt-3 {
+  padding-top: 12px;
+}
+
+.px-6 {
+  padding-left: 18px;
+  padding-right: 18px;
+}
+
+.px-4 {
+  padding-left: 16px;
+  padding-right: 16px;
+}
+
+.pt-6 {
+  padding-top: 20px;
+}
+
+.py-3 {
+  padding-top: 12px;
+  padding-bottom: 12px;
+}
+
+.py-0 {
+  padding-top: 0;
+  padding-bottom: 0;
+}
+
+.left-auto {
+  left: auto !important;
+}
+
+.max-h-28 {
+  max-height: 112px;
+}
+
+.max-h-30 {
+  max-height: 120px;
+}
+
+.overflow-y-scroll {
+  overflow-y: scroll;
+}
+
+.text-xs {
+  font-size: 12px;
+}
+
+.inline-flex {
+  display: inline-flex;
+}
+
+.flex-1 {
+  flex: 1;
+}
+
+.flex-3 {
+  flex: 3;
+}
+
+.flex-4 {
+  flex: 4;
+}
+
+.flex-2 {
+  flex: 2;
+}
+
+.items-center {
+  align-items: center;
+}
+
+.max-content {
+  width: max-content;
+}
+
+.justify-center {
+  justify-content: center;
+}
+
+.items-end {
+  align-items: flex-end;
+}
+
+.items-baseline {
+  align-items: baseline;
+}
+
+.my-5 {
+  margin-top: 48px;
+  margin-bottom: 48px;
+}
+
+.my-4 {
+  margin-top: 24px;
+  margin-bottom: 24px;
+}
+
+.my-3 {
+  margin-top: 16px;
+  margin-bottom: 16px;
+}
+
+.pt-3 {
+  padding-top: 12px;
+}
+
+.px-3 {
+  padding-left: 12px;
+  padding-right: 12px;
+}
+
+.pt-2 {
+  padding-top: 8px;
+}
+
+.px-2 {
+  padding-left: 8px;
+  padding-right: 8px;
+}
+
+.pt-1 {
+  padding-top: 4px;
+}
+
+.px-1 {
+  padding-left: 4px;
+  padding-right: 4px;
+}
+
+.pb-2 {
+  padding-bottom: 8px;
+}
+
+.justify-end {
+  justify-content: flex-end;
+}
+
+.w-auto {
+  width: auto;
+}
+
+.shrink-0 {
+  flex-shrink: 0;
+}
+
+.text-right {
+  text-align: right;
+}
+
+.clickable {
+  cursor: pointer;
+}
+
+.close {
+  cursor: pointer;
+  width: 16px;
+  height: 16px;
+  background-image: var(--icon-close);
+  background-position: center;
+  background-size: auto 1rem;
+  background-repeat: no-repeat;
+  opacity: 0.5;
+  transition: opacity var(--transition);
+}
+
+.padding-two-column {
+  padding-left: 40px;
+  padding-right: 40px;
+}
+
+.muted {
+  color: #999;
+}
+
+.text-label {
+  color: #666;
+}
+
+.display-none {
+  display: none;
+}
+
+/* dark use #18232c */
+@media (prefers-color-scheme: dark) {
+  .text-label {
+    color: #9ca3af;
+  }
+}
+
+.text-decoration-none {
+  text-decoration: none;
+}
+
+.text-decoration-none:is([aria-current], :hover, :active, :focus),
+[role="link"]:is([aria-current], :hover, :active, :focus) {
+  --text-decoration: none !important;
+  background-color: transparent !important;
+}
+
+.text-overflow-ellipsis {
+  text-overflow: ellipsis;
+  overflow: hidden;
+  white-space: nowrap;
+}
+
+.max-w-20 {
+  max-width: 180px;
+  white-space: nowrap;
+}
+
+[data-theme="light"],
+#mount:not([data-theme="dark"]) {
+  --popup-footer-background-color: #e8eaeb;
+  --popup-content-background-color: #ffffff;
+  --popup-item-background-color: #f3f5f6;
+  --popup-item-hover-background-color: #eaeced;
+  --popup-trial-pro-background-color: #f9fbfc;
+  --service-select-content-shadow: 0px 2px 12px 0px rgba(75, 76, 77, 0.2);
+  --service-select-border-color: #fafafa;
+  --service-select-selected-background-color: #f3f5f6;
+  --download-app-background: #f3f5f6;
+  --translate-language-background-color: #f3f5f6;
+  --translate-language-icon-color: #666666;
+  --translate-language-text-color: #222222;
+  --translate-language-hover-background-color: #fdedf3;
+  --translate-language-hover-icon-color: #e95d93;
+  --popup-scrollbar-thumb-color: var(--c-c7);
+  --popup-scrollbar-thumb-hover-color: var(--c-99);
+  --popup-scrollbar-thumb-active-color: var(--p-main);
+  --error-bg: #fdedf3;
+  --error-text: #222;
+  --error-link: #ea4c89;
+}
+
+[data-theme="dark"] {
+  --popup-footer-background-color: #0d0d0d;
+  --popup-content-background-color: #191919;
+  --popup-item-background-color: #272727;
+  --popup-item-hover-background-color: #333333;
+  --popup-trial-pro-background-color: #222222;
+  --service-select-content-shadow: 0px 2px 12px 0px rgba(0, 0, 0, 0.9);
+  --service-select-border-color: #2c2c2c;
+  --service-select-selected-background-color: #333333;
+  --download-app-background: #333;
+  --translate-language-background-color: #2d2e2f;
+  --translate-language-icon-color: #b3b3b3;
+  --translate-language-text-color: #b3b3b3;
+  --translate-language-hover-background-color: #a97b8c;
+  --translate-language-hover-icon-color: rgba(255, 255, 255, 0.9);
+  --popup-scrollbar-thumb-color: var(--c-c7);
+  --popup-scrollbar-thumb-hover-color: var(--c-99);
+  --popup-scrollbar-thumb-active-color: var(--p-main);
+  --error-bg: #26171d;
+  --error-text: #dbdbdb;
+  --error-link: #ea4c89;
+}
+
+#mount {
+  min-width: 268px;
+}
+
+body {
+  padding: 0;
+  margin: 0 auto;
+  min-width: 268px;
+  border-radius: 10px;
+}
+
+/*
+ * Chrome action popup 可能在 popup.js 挂载 316px 业务根节点前测量文档。
+ * 该静态壳只作用于同步识别出的桌面 Chrome，Safari 和移动端继续沿用原布局。
+ */
+html[data-popup-layout="chrome-desktop"],
+html[data-popup-layout="chrome-desktop"] body,
+html[data-popup-layout="chrome-desktop"] #mount {
+  box-sizing: border-box;
+  width: 316px;
+  min-width: 316px;
+  max-width: 316px;
+}
+
+html[data-popup-layout="chrome-desktop"] #mount:empty {
+  min-height: 506px;
+  border-radius: 10px;
+  background: #f3f5f6;
+}
+
+@media (prefers-color-scheme: dark) {
+  html[data-popup-layout="chrome-desktop"] #mount:empty {
+    background: #191919;
+  }
+}
+
+.popup-container {
+  font-size: 16px;
+  --font-size: 16px;
+  color: #666;
+  background-color: var(--popup-footer-background-color);
+  width: 316px;
+  min-width: 316px;
+  position: relative;
+  overflow: hidden;
+}
+
+.popup-content {
+  background-color: var(--popup-content-background-color);
+  border-radius: 0px 0px 12px 12px;
+  padding: 14px 16px;
+}
+
+.popup-presentation--inert {
+  max-height: 599px;
+  color: var(--translate-language-text-color);
+  pointer-events: none;
+}
+
+.popup-presentation--inert button {
+  cursor: default;
+  opacity: 1;
+}
+
+.popup-presentation--inert .main-button {
+  color: #ffffff;
+  background-color: var(--p-main, #ec4c8c);
+}
+
+.popup-presentation--inert .widget-item {
+  cursor: default;
+}
+
+.popup-userscript-three-feature-layout {
+  background-color: var(--popup-footer-background-color);
+}
+
+.popup-userscript-three-feature-layout .popup-content {
+  padding-bottom: 20px;
+  border-radius: 0 0 12px 12px;
+}
+
+.popup-userscript-three-feature-layout .popup-footer {
+  border-radius: 0;
+}
+
+.immersive-translate-popup-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  height: 100%;
+  width: 100%;
+  touch-action: none;
+}
+
+.immersive-translate-popup-wrapper {
+  background: var(--background-color);
+  border-radius: 10px;
+  border: 1px solid var(--muted-border-color);
+}
+
+.main-button {
+  font-size: 16px;
+  font-weight: 700;
+  vertical-align: middle;
+  border-radius: 12px;
+  padding: unset;
+  height: 48px;
+  line-height: 48px;
+  flex: 1;
+}
+
+select.translate-service,
+select.min-select {
+  --form-element-spacing-horizontal: 0;
+  margin-bottom: 0px;
+  max-width: unset;
+  flex: 1;
+  overflow: hidden;
+  font-size: 13px;
+  border: none;
+  border-radius: 8px;
+  padding-right: 30px;
+  padding-left: 0px;
+  background-position: center right 12px;
+  background-size: 16px auto;
+  background-image: var(--icon-xia);
+  text-overflow: ellipsis;
+  color: var(--text-gray-2);
+  background-color: transparent;
+  box-shadow: unset !important;
+  cursor: pointer;
+}
+
+select.more {
+  background-position: center right;
+  padding-right: 20px;
+}
+
+select.translate-service {
+  color: var(--text-black-2);
+  background-image: url("data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iOCIgaGVpZ2h0PSI4IiB2aWV3Qm94PSIwIDAgOCA4IiBmaWxsPSJub25lIiB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciPjxnIG9wYWNpdHk9IjAuOCI+PHBhdGggZD0iTTMuNDc5NzMgNi4zODY0M0wwLjcyOTI5NyAzLjMyMjE2QzAuNjE2ODggMy4xOTY5NCAwLjU1NDY5NSAzLjAzNDU5IDAuNTU0Njg4IDIuODY2M0MwLjU1NDY4OCAyLjQ4OTI0IDAuODYwNTQ3IDIuMTgzNTkgMS4yMzc4NCAyLjE4MzU5SDYuNzM4NzFDNi45MDcwNyAyLjE4MzU4IDcuMDY5NTEgMi4yNDU3MiA3LjE5NDg4IDIuMzU4MDlDNy40NzU3NCAyLjYwOTg2IDcuNDk5MTkgMy4wNDE0OCA3LjI0NzI2IDMuMzIyMTZMNC40OTY4MiA2LjM4NjQ0QzQuNDgwMzIgNi40MDQ4MiA0LjQ2MjgzIDYuNDIyMjkgNC40NDQ0NCA2LjQzODc4QzQuMTYzNTggNi42OTA1NSAzLjczMTY2IDYuNjY3MTEgMy40Nzk3MyA2LjM4NjQzWiIgZmlsbD0iIzk5OTk5OSIvPjwvZz48L3N2Zz4K");
+  background-size: 8px auto;
+}
+
+.min-select-container.disabled {
+  opacity: 0.5;
+  pointer-events: none;
+}
+
+.popup-footer {
+  background-color: var(--popup-footer-background-color);
+  height: 40px;
+  display: flex;
+  align-items: center;
+}
+
+/* Footer 三栏布局样式 */
+.footer-link-btn {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  flex-shrink: 0;
+  min-width: 72px;
+}
+
+.footer-icon-btn {
+  width: 20px;
+  height: 20px;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.footer-icon-btn svg {
+  color: #999999;
+}
+
+[data-theme="dark"] .footer-icon-btn svg {
+  color: #707070;
+}
+
+.footer-link-text {
+  font-size: 12px;
+  line-height: 18px;
+  color: #666666;
+  white-space: nowrap;
+}
+
+[data-theme="dark"] .footer-link-text {
+  color: #b3b3b3;
+}
+
+.footer-link-btn-right {
+  justify-content: flex-end;
+}
+
+.footer-center-text {
+  flex: 1 1 auto;
+  min-width: 0;
+  margin: 0 8px;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 12px;
+  color: #999999;
+  line-height: 1;
+  white-space: nowrap;
+}
+
+.footer-center-text.is-overflowing {
+  justify-content: flex-start;
+}
+
+.footer-center-text.is-overflowing .footer-center-content {
+  animation: footer-scroll-text 12s linear infinite;
+}
+
+@keyframes footer-scroll-text {
+  0% {
+    transform: translateX(0);
+  }
+  100% {
+    transform: translateX(-50%);
+  }
+}
+
+.footer-center-content {
+  display: inline-flex;
+  align-items: center;
+}
+
+.footer-scroll-gap {
+  display: inline-block;
+  width: 80px;
+  flex-shrink: 0;
+}
+
+[data-theme="dark"] .footer-center-text {
+  color: #707070;
+}
+
+.footer-text-content {
+  display: inline-block;
+}
+
+.footer-privacy-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  color: inherit;
+  text-decoration: none;
+}
+
+.footer-version-inline-text {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  font-family: inherit;
+  font-size: 12px;
+  color: #999999;
+  line-height: 1;
+  border-bottom: 1px solid transparent;
+}
+
+.footer-release-new-badge {
+  width: 28px;
+  height: 16px;
+  flex-shrink: 0;
+}
+
+[data-theme="dark"] .footer-version-inline-text {
+  color: #707070;
+}
+
+.footer-version-inline-text:hover {
+  background-color: transparent;
+}
+
+.translate-language-row {
+  gap: 4px;
+}
+
+.translate-language-exchange {
+  width: 36px;
+  height: 48px;
+  background-color: var(--translate-language-background-color);
+  border-radius: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--translate-language-icon-color);
+  flex-shrink: 0;
+  cursor: pointer;
+  margin-right: 8px;
+}
+
+.translate-language-exchange:hover {
+  color: var(--translate-language-hover-icon-color);
+}
+
+.translate-language-exchange-active {
+  background-color: var(--translate-language-hover-background-color);
+  color: var(--translate-language-hover-icon-color);
+}
+
+.translate-language-exchange-active:hover {
+  background-color: var(--translate-language-hover-background-color);
+  color: var(--translate-language-hover-icon-color);
+}
+
+.translate-language-arrow {
+  width: 24px;
+  height: 24px;
+  margin: 0;
+}
+
+.translation-service-container {
+  background-color: var(--popup-item-background-color);
+  border-radius: 12px;
+}
+
+.translation-service-primary-field {
+  position: relative;
+}
+
+.translation-service-guide-hitbox {
+  position: absolute;
+  right: 46px;
+  top: 0;
+  width: 1px;
+  height: 1px;
+  pointer-events: auto;
+}
+
+.min-select-container {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  height: 44px;
+  background-color: var(--popup-item-background-color);
+  padding-left: 16px;
+}
+
+.min-select-container:first-child {
+  border-top-left-radius: 10px;
+  border-top-right-radius: 10px;
+}
+
+.min-select-container:last-child {
+  border-bottom-left-radius: 10px;
+  border-bottom-right-radius: 10px;
+}
+
+.min-select-container:only-child {
+  border-radius: 10px;
+}
+
+.popup-ai-context-label {
+  display: inline-flex;
+  flex-direction: row;
+  align-items: center;
+  flex: 1;
+  min-width: 60px;
+  flex-shrink: 0;
+  margin-bottom: 0;
+}
+
+.popup-ai-context-switch {
+  align-self: center;
+  margin: 0;
+  margin-inline-end: 12px;
+}
+
+.translate-mode {
+  width: 36px;
+  height: 48px;
+  border-radius: 12px;
+  background-color: var(--translate-language-background-color);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  cursor: pointer;
+  color: var(--translate-language-text-color);
+  margin-right: 8px;
+}
+
+.translate-mode[aria-disabled="true"] {
+  cursor: default;
+  opacity: 0.5;
+}
+
+/* 快捷操作设置标题栏 */
+.widgets-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  padding: 0 4px;
+  margin-top: 20px;
+  margin-bottom: 12px;
+  font-size: 12px;
+  line-height: 18px;
+}
+
+.widgets-header-title {
+  color: #999999;
+}
+
+.widgets-header-action {
+  color: #999999;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+.widgets-header-action:hover {
+  color: #666666;
+}
+
+.widgets-container {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  width: 100%;
+  gap: 8px;
+  margin-top: 14px;
+}
+
+.popup-userscript-three-feature-layout .widgets-container-compact-monkey {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  margin-top: 12px;
+}
+
+.popup-userscript-three-feature-layout .widgets-container-compact-monkey.widgets-four-items {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.widgets-container.widgets-single-item {
+  grid-template-columns: minmax(0, 1fr);
+  margin-top: 12px;
+}
+
+.widgets-container.widgets-single-item .widget-item {
+  max-width: none;
+}
+
+/* 当只有两个小组件时的样式优化 */
+.widgets-container.widgets-two-items {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.widgets-container.widgets-two-items .widget-item {
+  max-width: none;
+}
+
+.widgets-container.widgets-four-items .widget-item {
+  justify-content: flex-start;
+}
+
+.widget-item {
+  display: flex;
+  width: 100%;
+  min-height: 44px;
+  flex-direction: row;
+  align-items: center;
+  justify-content: center;
+  background-color: transparent;
+  border: 1px solid #eef0f2;
+  box-sizing: border-box;
+  font-size: 14px;
+  border-radius: 12px;
+  cursor: pointer;
+  padding: 0 14px;
+  text-align: left;
+  gap: 6px;
+}
+
+.widget-item.widget-item-single {
+  flex: 1 1 auto;
+  flex-direction: row;
+  justify-content: center;
+  border: 1px solid #eef0f2;
+  border-radius: 16px;
+  padding: 0 14px;
+  background: transparent;
+}
+
+.popup-userscript-three-feature-layout .widget-item-compact {
+  min-height: 44px;
+  flex-direction: row;
+  justify-content: center;
+  gap: 6px;
+  padding: 0 12px;
+}
+
+.widget-item svg {
+  width: 24px;
+  height: 24px;
+  flex: 0 0 24px;
+}
+
+.widget-icon-text {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  color: var(--c-66, #666666);
+  font-size: 14px;
+  line-height: 21px;
+  text-align: left;
+  word-break: keep-all;
+}
+
+.popup-userscript-three-feature-layout .widget-item-compact .widget-icon-text {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  font-size: 14px;
+  line-height: 21px;
+  text-align: left;
+}
+
+.widget-item.widget-item-single .widget-icon-text {
+  white-space: nowrap;
+  text-align: left;
+  color: var(--c-66, #666666);
+}
+
+[data-theme="dark"] .widget-item,
+[data-theme="dark"] .widget-item.widget-item-single {
+  border-color: #2e2e2e;
+}
+
+[data-theme="dark"] .widget-icon-text,
+[data-theme="dark"] .widget-item.widget-item-single .widget-icon-text {
+  color: var(--c-66, #666666);
+}
+
+[data-theme="dark"] .more-settings-icon {
+  fill: #191919;
+}
+
+.share-button-container {
+  display: flex;
+  align-items: center;
+  cursor: pointer;
+  padding: 2px 3px 0 8px;
+}
+
+.share-button-container svg {
+  fill: var(--text-gray-9);
+}
+
+.min-select-container:hover,
+.widget-item:hover {
+  background-color: var(--popup-item-hover-background-color);
+}
+
+.main-button:hover {
+  background-color: #f5508f;
+}
+
+.share-button-container:hover {
+  background-color: var(--popup-item-background-color);
+  border-radius: 6px;
+}
+
+.error-boundary {
+  background: #fff2f0;
+  border: 1px solid #ffccc7;
+  display: flex;
+  padding: 12px;
+  font-size: 14px;
+  color: rgba(0, 0, 0, 0.88);
+  word-break: break-all;
+  margin: 12px;
+  border-radius: 12px;
+  flex-direction: column;
+}
+
+.upgrade-pro {
+  border-radius: 11px;
+  background: linear-gradient(57deg, #272727 19.8%, #696969 82.2%);
+  padding: 2px 8px;
+  transform: scale(0.85);
+}
+
+.upgrade-pro span {
+  background: linear-gradient(180deg, #ffeab4 17.65%, #f8c235 85.29%);
+  background-clip: text;
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  font-size: 12px;
+  margin-left: 4px;
+}
+
+.upgrade-pro svg {
+  margin-top: -2px;
+}
+
+.upgrade-pro:hover {
+  background: linear-gradient(57deg, #3d3d3d 19.8%, #949494 82.2%);
+}
+
+.border-bottom-radius-0 {
+  border-bottom-left-radius: 0 !important;
+  border-bottom-right-radius: 0 !important;
+}
+
+.trial-pro-container {
+  border-radius: 0px 0px 12px 12px;
+  background: var(--popup-trial-pro-background-color);
+  display: flex;
+  align-items: center;
+  height: 44px;
+  padding-left: 16px;
+  padding-right: 12px;
+  font-size: 12px;
+}
+
+.trial-pro-container label {
+  line-height: 13px;
+  color: var(--text-black-2);
+}
+
+.trial-pro-container img {
+  margin-left: 5px;
+}
+
+.cursor-pointer {
+  cursor: pointer;
+}
+
+.upgrade-pro-discount-act {
+  height: 25px;
+  display: flex;
+  padding: 0 4px;
+  align-items: center;
+  border-radius: 15px;
+  background: linear-gradient(
+    90deg,
+    #cefbfa 11.33%,
+    #d7f56f 63.75%,
+    #fccd5e 100%
+  );
+  transform: scale(0.9);
+  box-shadow: 0px 1.8px 3.6px 0px rgba(0, 0, 0, 0.1);
+  cursor: pointer;
+}
+
+.upgrade-pro-discount-act span {
+  font-size: 12px;
+  font-weight: 700;
+  margin-left: 4px;
+  color: #222222;
+}
+
+.upgrade-pro-discount-act:hover {
+  text-decoration: unset;
+  background: linear-gradient(
+    90deg,
+    #e2fffe 11.33%,
+    #e6ff91 63.75%,
+    #ffdf93 100%
+  );
+}
+
+.custom-select-container {
+  width: 200px;
+  position: relative;
+  flex: 1;
+}
+
+#translation-service-select {
+  padding-right: 12px;
+}
+
+.custom-select-content {
+  border-radius: 12px;
+  background: var(--popup-content-background-color);
+  box-shadow: var(--service-select-content-shadow);
+  border: 1px solid var(--service-select-border-color);
+  padding: 8px;
+  position: absolute;
+  left: -68px;
+  right: 0;
+  z-index: 1000;
+  overflow-y: auto;
+}
+
+.custom-select-item.default {
+  width: 100%;
+  padding: 0;
+}
+
+.custom-select-item {
+  font-size: 14px;
+  padding: 5px 8px;
+  border-radius: 8px;
+  display: flex;
+  align-items: center;
+  cursor: pointer;
+  color: var(--text-black-2);
+  width: auto;
+  overflow: hidden;
+  height: 30px;
+  line-height: 30px;
+}
+
+.custom-select-item-img {
+  width: 24px;
+  height: 24px;
+  margin-right: 8px;
+}
+
+@media (prefers-color-scheme: dark) {
+  .custom-select-item-img {
+    margin-right: 6px;
+  }
+}
+
+.custom-select-content .custom-select-item.selected,
+.custom-select-content .custom-select-item:hover {
+  background: var(--service-select-selected-background-color);
+}
+
+.custom-select-item > span {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.custom-select-item-pro {
+  font-size: 12px;
+  margin-left: 6px;
+  display: flex;
+}
+
+.custom-select-item-pro img {
+  margin: 0 3px;
+  width: 20px;
+  flex-shrink: 0;
+}
+
+.service-select-inline-sponsor-container {
+  width: 50px;
+  min-width: 0;
+  flex: 1;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  white-space: nowrap;
+}
+
+.service-select-inline-sponsor-marquee {
+  min-width: max-content;
+  display: inline-flex;
+  align-items: center;
+  column-gap: 12px;
+  animation: service-select-inline-sponsor-scroll 10s linear infinite;
+}
+
+.service-select-inline-sponsor-track {
+  min-width: max-content;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+@keyframes service-select-inline-sponsor-scroll {
+  from {
+    transform: translateX(0);
+  }
+
+  to {
+    transform: translateX(calc(-50% - 6px));
+  }
+}
+
+.custom-select-group-header {
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--text-gray-9);
+  padding: 8px 8px 6px;
+  margin-top: 2px;
+  letter-spacing: 0.5px;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.custom-select-group-header--recommendation {
+  padding-top: 4px;
+}
+
+.custom-select-group-header-tip {
+  display: inline-flex;
+  align-items: center;
+  color: #bcbcbc;
+  cursor: pointer;
+  line-height: 0;
+}
+
+.more-container {
+  position: relative;
+}
+
+.new-menu-indicator {
+  position: absolute;
+  width: 8px;
+  height: 8px;
+  background-color: #ef3434;
+  border-radius: 50%;
+  right: 18px;
+  top: 4px;
+}
+
+.download-app {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  border-radius: 8px;
+  background: var(--download-app-background);
+  padding: 4px 8px;
+  color: var(--text-gray-6);
+  font-size: 12px;
+  cursor: pointer;
+  transition: all 0.2s ease-in-out;
+}
+
+/* Popup 动画效果 */
+@keyframes popup-fade-in {
+  from {
+    opacity: 0;
+    transform: translateY(10px) scale(0.95);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes popup-fade-out {
+  from {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+  to {
+    opacity: 0;
+    transform: translateY(10px) scale(0.95);
+  }
+}
+
+.popup-generic-content {
+  animation: popup-fade-in 0.2s ease-out;
+}
+
+.popup-generic-content.hiding {
+  animation: popup-fade-out 0.15s ease-in;
+}
+
+select.min-select {
+  --form-element-spacing-horizontal: 0;
+  max-width: 128px;
+  overflow: hidden;
+  color: var(--primary);
+  font-size: 13px;
+  border: none;
+  padding: 0;
+  padding-right: 20px;
+  text-overflow: ellipsis;
+  color: var(--color);
+}
+select.min-select-secondary {
+  color: var(--color);
+}
+select.min-select:focus {
+  outline: none;
+  border: none;
+  --box-shadow: none;
+}
+
+select.min-select-left {
+  padding-right: 0px;
+  /* padding-left: 24px; */
+  /* background-position: center left 0; */
+  text-overflow: ellipsis;
+  text-align: left;
+}
+
+select.transform-padding-left {
+  padding-left: 12px;
+  transform: translateX(-12px);
+  background-position: center right 0px;
+}
+
+select.text-gray-6 {
+  color: var(--text-gray-6);
+}
+
+/* dark use black, for windows */
+@media (prefers-color-scheme: dark) {
+  select.translate-service option,
+  select.min-select option {
+    background-color: #666666;
+  }
+}
+
+select.min-select-no-arrow {
+  background-image: none;
+  padding-right: 0;
+}
+
+.activity-tips {
+  border-radius: 8px;
+  padding: 0px 8px;
+  height: 26px;
+  background: linear-gradient(
+    83deg,
+    #faccde -0.87%,
+    #fce7ef 43.13%,
+    #fbd6e4 72.08%,
+    #ffb3d1 96.34%
+  );
+  color: #333;
+  cursor: pointer;
+  gap: 4px;
+  font-size: 12px;
+}
+
+.activity-tips-icon {
+  width: 16px;
+  height: 16px;
+  flex-shrink: 0;
+}
+
+.countdown-container {
+  min-width: 50px;
+  text-align: left;
+  font-weight: 600;
+  font-size: 12px;
+  letter-spacing: 0.01em;
+}
+
+.activity-tips-text {
+  font-weight: 600;
+  max-width: 100px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* 非会员升级提示 */
+.upgrade-tips {
+  padding: 0px 6px 0px 4px;
+  height: 18px;
+  color: #ea4c89;
+  cursor: pointer;
+  gap: 6px;
+  font-size: 12px;
+  line-height: 18px;
+}
+
+.upgrade-tips svg:first-child {
+  width: 16px;
+  height: 16px;
+  flex-shrink: 0;
+  filter: drop-shadow(0px 4px 4px rgba(236, 76, 140, 0.2));
+}
+
+.upgrade-tips-text {
+  font-weight: 500;
+  white-space: nowrap;
+}
+
+.upgrade-tips-switch {
+  position: relative;
+  width: 30px;
+  height: 18px;
+  border-radius: 24px;
+  background: #cccccc;
+  flex-shrink: 0;
+}
+
+.upgrade-tips-switch-thumb {
+  position: absolute;
+  width: 14px;
+  height: 14px;
+  top: 2px;
+  left: 2px;
+  border-radius: 50%;
+  background: #ffffff;
+}
+
+/* 抽屉组件样式 */
+.drawer-overlay {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background-color: rgba(0, 0, 0, 0.5);
+  z-index: 100;
+  opacity: 0;
+  visibility: hidden;
+  transition:
+    opacity 0.25s ease,
+    visibility 0.25s ease;
+}
+
+.drawer-overlay.drawer-visible {
+  opacity: 1;
+  visibility: visible;
+}
+
+.drawer-panel {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: #ffffff;
+  border-radius: 12px 12px 0 0;
+  z-index: 101;
+  transform: translateY(100%);
+  transition: transform 0.3s ease;
+  max-height: 80vh;
+  display: flex;
+  flex-direction: column;
+}
+
+.drawer-visible .drawer-panel {
+  transform: translateY(0);
+}
+
+[data-theme="dark"] .drawer-panel {
+  background: #222222;
+}
+
+.drawer-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 16px;
+  flex-shrink: 0;
+}
+
+.drawer-title {
+  font-size: 16px;
+  font-weight: 700;
+  color: #333333;
+}
+
+[data-theme="dark"] .drawer-title {
+  color: #e0e0e0;
+}
+
+.drawer-close {
+  width: 24px;
+  height: 24px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #999999;
+  border-radius: 4px;
+  transition: background-color 0.2s ease;
+}
+
+.drawer-close:hover {
+  background-color: #f3f5f6;
+}
+
+[data-theme="dark"] .drawer-close:hover {
+  background-color: #333333;
+}
+
+.drawer-body {
+  padding: 16px 20px;
+  overflow-y: auto;
+  min-height: 0;
+  flex: 1;
+}
+
+/*
+ * Popup 抽屉滚动条：默认保持低对比，悬停时增强可见性，拖动时才使用品牌色。
+ * 轨道透明，避免在 316px 的紧凑工作区内形成额外的视觉分栏。
+ */
+.drawer-body-hover > .popup-drawer-container,
+.drawer-body-selection > .popup-drawer-container,
+.drawer-body-more-settings > .more-settings-drawer,
+.service-select-drawer-content {
+  scrollbar-color: var(--popup-scrollbar-thumb-color) transparent;
+  scrollbar-width: thin;
+  overscroll-behavior-y: contain;
+}
+
+.drawer-body-hover > .popup-drawer-container::-webkit-scrollbar,
+.drawer-body-selection > .popup-drawer-container::-webkit-scrollbar,
+.drawer-body-more-settings > .more-settings-drawer::-webkit-scrollbar,
+.service-select-drawer-content::-webkit-scrollbar {
+  display: block;
+  width: 6px;
+  height: 6px;
+}
+
+.drawer-body-hover > .popup-drawer-container::-webkit-scrollbar-track,
+.drawer-body-selection > .popup-drawer-container::-webkit-scrollbar-track,
+.drawer-body-more-settings > .more-settings-drawer::-webkit-scrollbar-track,
+.service-select-drawer-content::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.drawer-body-hover > .popup-drawer-container::-webkit-scrollbar-thumb,
+.drawer-body-selection > .popup-drawer-container::-webkit-scrollbar-thumb,
+.drawer-body-more-settings > .more-settings-drawer::-webkit-scrollbar-thumb,
+.service-select-drawer-content::-webkit-scrollbar-thumb {
+  min-height: 32px;
+  background-color: var(--popup-scrollbar-thumb-color);
+  background-clip: padding-box;
+  border: 1px solid transparent;
+  border-radius: 999px;
+}
+
+.drawer-body-hover > .popup-drawer-container::-webkit-scrollbar-thumb:hover,
+.drawer-body-selection > .popup-drawer-container::-webkit-scrollbar-thumb:hover,
+.drawer-body-more-settings > .more-settings-drawer::-webkit-scrollbar-thumb:hover,
+.service-select-drawer-content::-webkit-scrollbar-thumb:hover {
+  background-color: var(--popup-scrollbar-thumb-hover-color);
+}
+
+.drawer-body-hover > .popup-drawer-container::-webkit-scrollbar-thumb:active,
+.drawer-body-selection > .popup-drawer-container::-webkit-scrollbar-thumb:active,
+.drawer-body-more-settings > .more-settings-drawer::-webkit-scrollbar-thumb:active,
+.service-select-drawer-content::-webkit-scrollbar-thumb:active {
+  background-color: var(--popup-scrollbar-thumb-active-color);
+}
+
+.drawer-body.drawer-body-hover {
+  padding: 0 12px;
+  display: flex;
+  overflow: hidden;
+  flex: 1;
+}
+
+.drawer-body.drawer-body-more-settings {
+  padding: 0 12px;
+  display: flex;
+  overflow: hidden;
+}
+
+.drawer-body-hover > .popup-drawer-container,
+.drawer-body-selection > .popup-drawer-container,
+.drawer-body-more-settings > .more-settings-drawer {
+  width: 100%;
+  min-height: 0;
+  padding-inline: 8px;
+  flex: 1 1 auto;
+  overflow-y: auto;
+}
+
+.drawer-body-hover > .popup-drawer-container,
+.drawer-body-selection > .popup-drawer-container {
+  padding-block-end: 20px;
+}
+
+.drawer-body-more-settings > .more-settings-drawer {
+  padding-block-end: 16px;
+}
+
+.drawer-body-hover > .popup-drawer-container > *,
+.drawer-body-selection > .popup-drawer-container > *,
+.drawer-body-more-settings > .more-settings-drawer > * {
+  flex-shrink: 0;
+}
+
+/* Popup 核心选择器：沿用通用底部抽屉，仅替换展开容器。 */
+.drawer-panel.select-drawer-panel {
+  max-height: 90%;
+  background: var(--popup-content-background-color);
+}
+
+.select-drawer-panel .drawer-header {
+  padding: 16px 16px 12px;
+}
+
+.service-select-drawer-panel .drawer-header {
+  padding: 16px;
+}
+
+.drawer-body.select-drawer-body {
+  min-height: 0;
+  padding: 0 12px 12px;
+  display: flex;
+  overflow: hidden;
+}
+
+.drawer-body.service-select-drawer-body {
+  padding: 4px 12px 12px;
+}
+
+.service-select-drawer-content {
+  position: static;
+  inset: auto;
+  width: 100%;
+  flex: 1 1 auto;
+  min-height: 0;
+  max-height: none;
+  padding: 0;
+  overflow-y: auto;
+  background: transparent;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+}
+
+.service-select-drawer-content .custom-select-group {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.service-select-drawer-content .custom-select-group +
+  .custom-select-group {
+  margin-top: 12px;
+}
+
+.service-select-drawer-content .custom-select-group--recommendation {
+  gap: 6px;
+}
+
+.service-select-drawer-content .custom-select-group-header {
+  min-height: 18px;
+  margin: 0;
+  padding: 0 4px;
+  gap: 4px;
+  color: #999999;
+  font-size: 12px;
+  font-weight: 400;
+  line-height: 18px;
+  letter-spacing: 0;
+}
+
+.service-select-drawer-content
+  .custom-select-group-header--recommendation {
+  min-width: 0;
+  padding: 0;
+}
+
+.service-select-drawer-content .custom-select-group-header-badge {
+  display: inline-flex;
+  align-items: center;
+  max-width: 100%;
+  min-width: 0;
+  gap: var(--space-4);
+  padding: 2px 8px 2px 6px;
+  color: var(--p-main);
+  font-size: 12px;
+  font-weight: 400;
+  line-height: 18px;
+  background: var(--p-weak);
+  border-radius: 100px;
+}
+
+.service-select-drawer-content .service-recommendation-badge-icon {
+  display: block;
+  width: 14px;
+  height: 14px;
+  flex-shrink: 0;
+}
+
+.service-select-drawer-content .custom-select-group-header-badge-text {
+  flex-shrink: 0;
+}
+
+.service-select-drawer-content .custom-select-group-header-context {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.service-select-drawer-content
+  .custom-select-group-header-tip--recommendation {
+  flex-shrink: 0;
+}
+
+.service-select-drawer-content
+  .service-recommendation-tip-icon {
+  display: block;
+  width: 16px;
+  height: 16px;
+}
+
+.service-select-drawer-content .custom-select-item {
+  width: 100%;
+  min-height: 34px;
+  height: auto;
+  padding: 5px 8px;
+  line-height: 20px;
+}
+
+.service-select-drawer-content .custom-select-item.selected {
+  background: var(--p-weak);
+}
+
+.service-select-drawer-content .custom-select-item-membership-badge {
+  margin-left: 2px;
+}
+
+.service-select-drawer-content .custom-select-item-membership-badge img {
+  width: 24px;
+  height: 12px;
+  margin: 0;
+}
+
+.service-select-drawer-content .custom-select-item:focus-visible {
+  outline: 2px solid var(--p-main);
+  outline-offset: -2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .select-drawer-overlay,
+  .select-drawer-overlay .drawer-panel {
+    transition-duration: 0.01ms;
+  }
+}
+
+.drawer-footer {
+  padding: 12px 20px;
+  border-top: 1px solid #eef0f2;
+  flex-shrink: 0;
+  text-align: center;
+}
+
+[data-theme="dark"] .drawer-footer {
+  border-top: 1px solid #2e2e2e;
+}
+
+.drawer-footer-actions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.drawer-footer-actions-single {
+  justify-content: center;
+}
+
+.drawer-footer-text {
+  font-size: 12px;
+  cursor: pointer;
+  color: #999999;
+  text-decoration: none;
+  flex: 0 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  text-align: center;
+}
+
+.drawer-footer-actions .drawer-footer-text:first-child {
+  text-align: left;
+}
+
+.drawer-footer-actions .drawer-footer-text:last-child {
+  text-align: right;
+}
+
+.drawer-footer-actions-single .drawer-footer-text {
+  flex: 0 1 auto;
+  max-width: 100%;
+  text-align: center;
+}
+
+.drawer-footer-text:hover {
+  text-decoration: underline;
+}
+
+/* 抽屉内容区域样式 */
+.drawer-section {
+  margin-bottom: 16px;
+}
+
+.drawer-section:last-child {
+  margin-bottom: 0;
+}
+
+.drawer-section-highlight {
+  background-color: #f9f9f9;
+  border-radius: 12px;
+  padding: 16px;
+}
+
+[data-theme="dark"] .drawer-section-highlight {
+  background-color: #2a2a2a;
+}
+
+.drawer-section-title {
+  font-size: 14px;
+  font-weight: 500;
+  color: #666666;
+  margin-bottom: 12px;
+}
+
+[data-theme="dark"] .drawer-section-title {
+  color: #999999;
+}
+
+.drawer-section-divider {
+  height: 1px;
+  background-color: #eef0f2;
+  margin: 16px 0;
+}
+
+/* ========== 通用抽屉组件样式 ========== */
+.popup-drawer-container {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.popup-drawer-tabs {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 4px;
+  padding: 6px;
+  border-radius: 12px;
+  background: #f3f5f6;
+}
+
+[data-theme="dark"] .popup-drawer-tabs {
+  background: #2a2a2a;
+}
+
+.popup-drawer-tabs button {
+  height: 44px;
+  border: 0;
+  border-radius: 8px;
+  color: #666666;
+  background: transparent;
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 18px;
+  cursor: pointer;
+}
+
+.popup-drawer-tabs button.active {
+  color: #222222;
+  background: #ffffff;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
+}
+
+[data-theme="dark"] .popup-drawer-tabs button {
+  color: #b3b3b3;
+}
+
+[data-theme="dark"] .popup-drawer-tabs button.active {
+  color: #f3f3f3;
+  background: #1f1f1f;
+}
+
+.popup-drawer-card {
+  background: #f3f5f6;
+  border-radius: 12px;
+  padding: 12px 12px 16px;
+}
+
+[data-theme="dark"] .popup-drawer-card {
+  background: #2a2a2a;
+}
+
+.popup-drawer-card-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 21px;
+  gap: 12px;
+}
+
+.popup-drawer-card-header input[type="checkbox"][role="switch"] {
+  margin: 0;
+  flex-shrink: 0;
+}
+
+.popup-drawer-card-title {
+  font-size: 14px;
+  font-weight: 500;
+  color: #222222;
+  line-height: 21px;
+}
+
+.popup-drawer-card-title-row {
+  display: inline-flex;
+  align-items: center;
+  min-width: 0;
+  gap: 6px;
+}
+
+.popup-drawer-premium-icon {
+  width: 24px;
+  height: 12px;
+  flex: 0 0 auto;
+}
+
+[data-theme="dark"] .popup-drawer-card-title {
+  color: #e0e0e0;
+}
+
+.popup-drawer-card-description {
+  margin-top: 10px;
+  color: #777777;
+  font-size: 12px;
+  font-weight: 400;
+  line-height: 18px;
+}
+
+.popup-drawer-card-description-tip {
+  margin-top: 4px;
+  color: #d46b08;
+}
+
+[data-theme="dark"] .popup-drawer-card-description {
+  color: #a5a5a5;
+}
+
+[data-theme="dark"] .popup-drawer-card-description-tip {
+  color: #f6ad55;
+}
+
+.popup-drawer-card-divider {
+  height: 1px;
+  width: calc(100% + 24px);
+  background-color: #ffffff;
+  margin: 12px -12px 16px;
+}
+
+[data-theme="dark"] .popup-drawer-card-divider {
+  background-color: #333333;
+}
+
+.popup-drawer-demo {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+}
+
+.popup-drawer-demo-region-fixed {
+  height: 51px;
+  max-height: 51px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.popup-drawer-demo-region-min {
+  min-height: 51px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.popup-drawer-demo-selection {
+  width: 100%;
+  min-width: 0;
+  flex-wrap: nowrap;
+}
+
+.popup-drawer-demo-icon {
+  width: 24px;
+  height: 24px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.popup-drawer-demo-plus,
+.popup-drawer-demo-equal {
+  font-size: 14px;
+  font-weight: 700;
+  line-height: 21px;
+  color: #333333;
+}
+
+[data-theme="dark"] .popup-drawer-demo-plus,
+[data-theme="dark"] .popup-drawer-demo-equal {
+  color: #e0e0e0;
+}
+
+.popup-drawer-demo-logo {
+  width: 28px;
+  height: 28px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.popup-drawer-demo-logo img {
+  width: 28px;
+  height: 28px;
+  display: block;
+  filter: drop-shadow(0 4px 12px rgba(255, 166, 201, 0.5));
+}
+
+.popup-drawer-demo-lasso {
+  width: 38px;
+  height: 24px;
+  border: 3px solid #ea4c89;
+  border-right-color: transparent;
+  border-radius: 52% 48% 50% 46%;
+  transform: rotate(-10deg);
+  box-shadow: 0 4px 12px rgba(255, 166, 201, 0.5);
+  box-sizing: border-box;
+}
+
+.popup-drawer-demo-result {
+  font-size: 14px;
+  font-weight: 400;
+  line-height: 21px;
+  color: #333333;
+}
+
+.popup-drawer-demo-result-ellipsis {
+  min-width: 0;
+  max-width: calc(100% - 72px);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+[data-theme="dark"] .popup-drawer-demo-result {
+  color: #e0e0e0;
+}
+
+.popup-drawer-trigger {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.popup-drawer-trigger-label {
+  font-size: 12px;
+  font-weight: 400;
+  line-height: 18px;
+  color: #999999;
+  padding-left: 4px;
+}
+
+.popup-drawer-trigger-options {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.popup-drawer-trigger-option {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 8px 12px;
+  height: 34px;
+  border-radius: 8px;
+  border: 1px solid #eef0f2;
+  font-size: 12px;
+  font-weight: 400;
+  line-height: 18px;
+  color: #333333;
+  background: #ffffff;
+  cursor: pointer;
+  box-sizing: border-box;
+}
+
+.popup-drawer-trigger-option-disabled {
+  cursor: not-allowed;
+  opacity: 0.5;
+  pointer-events: none;
+}
+
+.popup-drawer-trigger-option:not(.popup-drawer-trigger-option-selected):hover {
+  border-color: #d0d3d6;
+}
+
+.popup-drawer-trigger-option-selected {
+  border: 0.5px solid #ea4c89;
+  background: #fdedf3;
+  box-shadow: 0px 4px 12px rgba(255, 166, 201, 0.5);
+}
+
+[data-theme="dark"] .popup-drawer-trigger-option {
+  background: #1f1f1f;
+  border-color: #333333;
+  color: #e0e0e0;
+}
+
+[data-theme="dark"]
+  .popup-drawer-trigger-option:not(
+    .popup-drawer-trigger-option-selected
+  ):hover {
+  border-color: #444444;
+}
+
+[data-theme="dark"] .popup-drawer-trigger-option-selected {
+  background: rgba(233, 76, 137, 0.2);
+  border-color: #ea4c89;
+  box-shadow: 0 4px 12px 0 rgba(255, 166, 201, 0.3);
+}
+
+.popup-drawer-trigger-option-with-icon {
+  gap: 8px;
+}
+
+/* ========== 通用抽屉演示区域样式 ========== */
+/* 键帽样式 */
+.popup-drawer-demo-keycap {
+  min-width: 72px;
+  padding: 9px;
+  height: auto;
+  box-sizing: border-box;
+  border-radius: 8px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 18px;
+  color: #ffffff;
+  background:
+    radial-gradient(
+      60px 36px at 85% 100%,
+      rgba(208, 208, 208, 0.2),
+      rgba(255, 255, 255, 0)
+    ),
+    radial-gradient(72px 36px at 50% 0%, #101010 0%, #242424 100%);
+  box-shadow:
+    2px 2px 3.5px rgba(0, 0, 0, 0.4),
+    inset 0.5px 0.7px 0.4px rgba(255, 255, 255, 0.5),
+    inset -0.5px -0.5px 0.2px rgba(0, 0, 0, 0.6);
+}
+
+.popup-drawer-demo-keycap-text {
+  max-width: 50px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* 小圆点样式 */
+.popup-drawer-demo-mini-dot {
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: #ea4c89;
+  flex-shrink: 0;
+  align-self: center;
+  box-shadow: 0 4px 12px rgba(255, 166, 201, 0.5);
+}
+
+[data-theme="dark"] .drawer-section-divider {
+  background-color: #333333;
+}
+
+/* 开关行 */
+.drawer-switch-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 8px 0;
+}
+
+.drawer-switch-row.drawer-row-border {
+  border-bottom: 1px solid #eef0f2;
+  margin-bottom: 8px;
+  padding-bottom: 12px;
+}
+
+[data-theme="dark"] .drawer-switch-row.drawer-row-border {
+  border-bottom-color: #333333;
+}
+
+.drawer-switch-label {
+  font-size: 14px;
+  color: #222222;
+}
+
+[data-theme="dark"] .drawer-switch-label {
+  color: #e0e0e0;
+}
+
+/* 链接行 */
+.drawer-link-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 12px 0;
+  cursor: pointer;
+  border-bottom: 1px solid #eef0f2;
+  font-size: 14px;
+  color: #222222;
+}
+
+.drawer-link-row:last-child {
+  border-bottom: none;
+}
+
+[data-theme="dark"] .drawer-link-row {
+  border-bottom-color: #333333;
+  color: #e0e0e0;
+}
+
+.drawer-link-row:hover {
+  color: #ea4c89;
+}
+
+/* 演示区域 */
+.drawer-demo {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 12px 0;
+}
+
+.drawer-demo-icon {
+  width: 36px;
+  height: 36px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background-color: #ffffff;
+  border-radius: 8px;
+  border: 1px solid #eef0f2;
+}
+
+[data-theme="dark"] .drawer-demo-icon {
+  background-color: #333333;
+  border-color: #444444;
+}
+
+.drawer-demo-plus,
+.drawer-demo-equal {
+  font-size: 16px;
+  color: #999999;
+}
+
+.drawer-demo-logo {
+  width: 36px;
+  height: 36px;
+  border-radius: 8px;
+  overflow: hidden;
+}
+
+.drawer-demo-logo img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.drawer-demo-result {
+  font-size: 14px;
+  color: #222222;
+  padding: 8px 12px;
+  background-color: #ffffff;
+  border-radius: 8px;
+  border: 1px solid #eef0f2;
+}
+
+[data-theme="dark"] .drawer-demo-result {
+  background-color: #333333;
+  border-color: #444444;
+  color: #e0e0e0;
+}
+
+/* 触发方式选项 */
+.drawer-options {
+  display: flex;
+  gap: 8px;
+}
+
+.drawer-options-wrap {
+  flex-wrap: wrap;
+}
+
+.drawer-option {
+  padding: 8px 16px;
+  font-size: 14px;
+  color: #666666;
+  background-color: #f3f5f6;
+  border-radius: 8px;
+  cursor: pointer;
+  border: 1px solid transparent;
+  transition: all 0.2s ease;
+}
+
+[data-theme="dark"] .drawer-option {
+  background-color: #333333;
+  color: #b3b3b3;
+}
+
+.drawer-option:hover {
+  background-color: #eaeced;
+}
+
+[data-theme="dark"] .drawer-option:hover {
+  background-color: #3a3a3a;
+}
+
+.drawer-option-selected {
+  border-color: #ea4c89;
+  background-color: #fdedf3;
+  color: #ea4c89;
+  box-shadow: 0px 4px 12px rgba(255, 166, 201, 0.5);
+}
+
+[data-theme="dark"] .drawer-option-selected {
+  background-color: rgba(234, 76, 137, 0.2);
+}
+
+.drawer-body.drawer-body-selection {
+  padding: 0 12px;
+  display: flex;
+  overflow: hidden;
+  flex: 1 1 auto;
+}
+
+/* ========== 更多设置抽屉样式 ========== */
+.more-settings-drawer {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.more-settings-quick-actions {
+  display: flex;
+  gap: 8px;
+}
+
+.more-settings-feature-card {
+  flex: 1 1 0;
+  min-width: 0;
+  height: 40px;
+  padding: 0 12px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  border-radius: 12px;
+  cursor: pointer;
+  background-color: #f3f5f6;
+  transition: background-color 0.2s ease;
+}
+
+.more-settings-feature-card:hover {
+  background-color: #e8eaec;
+}
+
+.more-settings-feature-card:active {
+  background-color: #dde0e2;
+}
+
+.more-settings-feature-card-label {
+  font-size: 12px;
+  font-weight: 400;
+  line-height: 18px;
+  color: #666666;
+  white-space: nowrap;
+}
+
+.more-settings-section {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.more-settings-switch-row {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  min-height: 21px;
+  gap: 12px;
+}
+
+.more-settings-switch-label {
+  flex: 1;
+  min-width: 0;
+  font-size: 14px;
+  font-weight: 400;
+  line-height: 21px;
+  color: #222222;
+  white-space: normal;
+  word-break: break-word;
+}
+
+.more-settings-switch-row input[type="checkbox"] {
+  flex-shrink: 0;
+  margin-top: 2px;
+}
+
+[data-theme="dark"] .more-settings-switch-label {
+  color: #e0e0e0;
+}
+
+.more-settings-cache-label {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  column-gap: 4px;
+}
+
+.more-settings-cache-size {
+  color: #999999;
+}
+
+.more-settings-cache-clean-link {
+  color: #ea4c89;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.more-settings-cache-clean-link:hover {
+  text-decoration: underline;
+}
+
+.more-settings-clean-cache-toast {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  z-index: 2147483647;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-width: 112px;
+  height: 32px;
+  padding: 8px 16px;
+  box-sizing: border-box;
+  border-radius: 8px;
+  background: rgba(0, 0, 0, 0.8);
+  color: #ffffff;
+  font-size: 14px;
+  font-weight: 400;
+  line-height: 18px;
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+}
+
+.more-settings-clean-cache-toast-icon {
+  position: relative;
+  width: 16px;
+  height: 16px;
+  flex: 0 0 16px;
+  border-radius: 50%;
+  background: #1fc16b;
+}
+
+.more-settings-clean-cache-toast-icon::after {
+  content: "";
+  position: absolute;
+  left: 4px;
+  top: 4px;
+  width: 7px;
+  height: 4px;
+  border-left: 1.5px solid #ffffff;
+  border-bottom: 1.5px solid #ffffff;
+  transform: rotate(-45deg);
+}
+
+.more-settings-clean-cache-toast-text {
+  white-space: nowrap;
+}
+
+[data-theme="dark"] .more-settings-cache-size {
+  color: #8a8a8a;
+}
+
+[data-theme="dark"] .more-settings-feature-card {
+  background-color: #2a2a2a;
+}
+
+[data-theme="dark"] .more-settings-feature-card:hover {
+  background-color: #333333;
+}
+
+[data-theme="dark"] .more-settings-feature-card:active {
+  background-color: #3a3a3a;
+}
+
+[data-theme="dark"] .more-settings-feature-card-label {
+  color: #e0e0e0;
+}
+
+/* 动作按钮样式 */
+.more-settings-action-button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  height: 40px;
+  padding: 0 12px;
+  color: #222222;
+  background-color: #f3f5f6;
+  border-radius: 12px;
+  cursor: pointer;
+  transition: background-color 0.2s ease;
+}
+
+.more-settings-action-button:hover {
+  background-color: #e8eaec;
+}
+
+.more-settings-action-button:active {
+  background-color: #dde0e2;
+}
+
+.more-settings-action-button-label {
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 21px;
+  color: inherit;
+  text-align: center;
+}
+
+[data-theme="dark"] .more-settings-action-button {
+  color: #e0e0e0;
+  background-color: #2a2a2a;
+}
+
+[data-theme="dark"] .more-settings-action-button:hover {
+  background-color: #333333;
+}
+
+[data-theme="dark"] .more-settings-action-button:active {
+  background-color: #3a3a3a;
+}
+
+[data-theme="dark"] .more-settings-action-button-label {
+  color: #e0e0e0;
+}
+
+/* 错误消息组件样式 */
+.error-message-container {
+  display: flex;
+  align-items: flex-start;
+  padding: 12px 16px;
+  margin: 6px 0;
+  border: 1px solid #f53f3f;
+  border-radius: 12px;
+  background-color: var(--error-bg);
+}
+
+.error-message-icon-wrapper {
+  width: 21px;
+  height: 21px;
+  min-width: 21px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-right: 4px;
+}
+
+.error-message-icon {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background-color: #f53f3f;
+}
+
+.error-message-text {
+  font-size: 14px;
+  font-weight: 400;
+  line-height: 21px;
+  color: var(--error-text);
+}
+
+.error-message-text a {
+  color: var(--error-link);
+  text-decoration: underline;
+}
+
+.ad-banner-container {
+  margin-top: 10px;
+  margin-bottom: -5px;
+}
+
+/*
+ * 在组件动态注入完整样式前提供首帧布局约束，避免 Chromium 根据远程图片或长文本的
+ * 中间布局放大扩展 Popup。几何规则需与 components/ad-banner/styles.ts 保持一致。
+ */
+.imt-ad-banner {
+  position: relative;
+  width: 100%;
+  max-width: 100%;
+  height: 77px;
+  overflow: hidden;
+  flex-shrink: 0;
+}
+
+.imt-ad-banner--reserved {
+  visibility: hidden;
+  pointer-events: none;
+}
+
+.imt-ad-banner__bg-image {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  max-width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.imt-ad-banner__right-image {
+  position: absolute;
+  right: 16px;
+  top: 50%;
+  display: block;
+  width: 126px;
+  max-width: 100%;
+  height: 126px;
+  transform: translateY(-50%);
+  object-fit: contain;
+}
+
+.imt-ad-banner__content {
+  position: relative;
+  min-width: 0;
+  height: 100%;
+  overflow: hidden;
+}
+
+.imt-ad-banner__title,
+.imt-ad-banner__desc {
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.imt-ad-banner__slider {
+  position: relative;
+  width: 100%;
+  max-width: 100%;
+  height: 100%;
+  overflow: hidden;
+}
+
+.imt-ad-banner__slides {
+  display: flex;
+  min-width: 0;
+  height: 100%;
+}
+
+.imt-ad-banner__slide {
+  position: relative;
+  width: 100%;
+  min-width: 0;
+  height: 100%;
+  overflow: hidden;
+  flex-shrink: 0;
+}
+
+html {
+  font-size: 17px;
+}
+
+@media print {
+  .imt-fb-container {
+    display: none !important;
+  }
+}
+
+#mount {
+  position: absolute;
+  display: none;
+  min-width: 250px;
+  height: auto;
+  --font-size: 17px;
+  font-size: 17px;
+}
+
+/* float-ball */
+.imt-fb-container {
+  position: fixed;
+  padding: 0;
+  top: 335px;
+  width: fit-content;
+  display: flex;
+  flex-direction: column;
+  display: none;
+  direction: ltr;
+  background-color: transparent !important;
+}
+
+.imt-fb-container.active .imt-manga-button {
+  opacity: 1;
+}
+
+.imt-fb-container.left {
+  align-items: flex-start;
+  left: 0;
+}
+
+.imt-fb-container.right {
+  align-items: flex-end;
+  right: 0;
+}
+
+.imt-fb-btn {
+  cursor: pointer;
+  background: var(--float-ball-more-button-background-color);
+  height: 36px;
+  box-shadow: 0 0 10px 0 rgba(0, 0, 0, 0.08);
+}
+
+.imt-fb-btn.left {
+  border-top-right-radius: 36px;
+  border-bottom-right-radius: 36px;
+  padding-left: 3px;
+}
+
+.imt-fb-btn.right {
+  border-top-left-radius: 36px;
+  border-bottom-left-radius: 36px;
+  padding-right: 3px;
+}
+
+.imt-fb-btn.mini.left {
+  transform: translateX(-22px);
+}
+
+.imt-fb-btn.mini.right {
+  transform: translateX(22px);
+}
+
+.imt-fb-btn.mini.active {
+  transform: translateX(0);
+}
+
+.imt-fb-btn div {
+  height: 36px;
+  display: inline-flex;
+  align-items: center;
+  position: relative;
+}
+
+.imt-fb-btn .imt-fb-hit-area {
+  position: absolute;
+  top: 0;
+  height: 36px;
+  bottom: -6px;
+  left: -6px;
+  right: -6px;
+  background: transparent;
+}
+
+.imt-fb-btn.mini.right .imt-fb-hit-area {
+  left: -10px;
+}
+
+.imt-fb-btn.mini.left .imt-fb-hit-area {
+  right: -10px;
+}
+
+.imt-fb-btn.left div {
+  border-top-right-radius: 34px;
+  border-bottom-right-radius: 34px;
+  justify-content: flex-end;
+}
+
+.imt-fb-btn.right div {
+  border-top-left-radius: 34px;
+  border-bottom-left-radius: 34px;
+}
+
+.imt-fb-logo-img {
+  width: 20px;
+  height: 20px;
+  margin: 0 10px;
+}
+
+.imt-fb-logo-img-big-bg {
+  width: 28px;
+  height: 28px;
+  margin: 0;
+  background-color: #ed6d8f;
+  border-radius: 50%;
+  margin: 0 5px;
+}
+
+.imt-float-ball-translated {
+  position: absolute;
+  width: 11px;
+  height: 11px;
+  bottom: 4px;
+  right: 4px;
+}
+
+.btn-animate {
+  -webkit-transform: translate3d(0, 0, 0);
+  transform: translate3d(0, 0, 0);
+  -webkit-transition:
+    opacity ease-out 250ms,
+    -webkit-transform ease-out 250ms;
+  transition:
+    opacity ease-out 250ms,
+    -webkit-transform ease-out 250ms;
+  transition:
+    opacity ease-out 250ms,
+    transform ease-out 250ms;
+  transition:
+    opacity ease-out 250ms,
+    transform ease-out 250ms,
+    -webkit-transform ease-out 250ms;
+}
+
+.imt-fb-setting-btn {
+  margin-right: 18px;
+  width: 28px;
+  height: 28px;
+}
+
+.immersive-translate-popup-wrapper {
+  background: var(--background-color);
+  border-radius: 20px;
+  box-shadow: 2px 10px 24px 0px #0e121614;
+  border: none;
+}
+
+.popup-container {
+  border-radius: 20px;
+  position: relative;
+  overflow: hidden;
+}
+
+.popup-content {
+  border-radius: 20px 20px 12px 12px;
+}
+.popup-footer {
+  border-radius: 20px;
+}
+
+.popup-userscript-three-feature-layout {
+  border-radius: 20px;
+}
+
+.popup-userscript-three-feature-layout .popup-content {
+  border-radius: 20px 20px 12px 12px;
+}
+
+.popup-userscript-three-feature-layout .popup-footer {
+  border-radius: 0;
+}
+
+.imt-fb-close-button {
+  cursor: pointer;
+  position: absolute;
+  left: -10px;
+  bottom: -20px;
+}
+.imt-fb-container.left .imt-fb-close-button {
+  left: auto;
+  right: -10px;
+}
+
+.imt-fb-close-content {
+  padding: 22px;
+  width: 320px;
+  pointer-events: all;
+}
+
+.imt-fb-close-title {
+  font-weight: 500;
+  color: var(--text-black-2);
+}
+
+.imt-fb-close-radio-content {
+  background-color: var(--background-light-green);
+  padding: 8px 20px;
+}
+
+.imt-fb-radio-sel,
+.imt-fb-radio-nor {
+  width: 16px;
+  height: 16px;
+  border-radius: 8px;
+  flex-shrink: 0;
+}
+
+.imt-fb-radio-sel {
+  border: 2px solid var(--primary);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.imt-fb-radio-sel div {
+  width: 8px;
+  height: 8px;
+  border-radius: 4px;
+  background-color: var(--primary);
+}
+
+.imt-fb-radio-nor {
+  border: 2px solid var(--input-border-strong);
+}
+
+.imt-fb-primary-btn {
+  background-color: var(--primary);
+  width: 72px;
+  height: 32px;
+  color: white;
+  border-radius: 8px;
+  text-align: center;
+  line-height: 32px;
+  font-size: 16px;
+  cursor: pointer;
+}
+
+.imt-fb-default-btn {
+  border: 1px solid var(--primary);
+  width: 72px;
+  height: 32px;
+  border-radius: 8px;
+  color: var(--primary);
+  line-height: 32px;
+  text-align: center;
+  font-size: 16px;
+  cursor: pointer;
+}
+
+.imt-fb-guide-container {
+  width: 312px;
+  transform: translateY(-45%);
+}
+
+.imt-fb-guide-bg {
+  position: absolute;
+  left: 30px;
+  right: 0;
+  top: 0;
+  bottom: 0;
+  z-index: -1;
+  height: 100%;
+  width: 90%;
+}
+
+.imt-fb-guide-bg.left {
+  transform: scaleX(-1);
+}
+
+.imt-fb-guide-content {
+  margin: 16px -30px 80px 0px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.imt-fb-guide-content.left {
+  margin: 16px 21px 60px 32px;
+}
+
+.imt-fb-guide-img {
+  width: 220px;
+  height: 112px;
+}
+
+.imt-fb-guide-message {
+  font-size: 14px;
+  line-height: 28px;
+  color: #333333;
+  white-space: pre-wrap;
+  text-align: center;
+  font-weight: 700;
+  margin-bottom: 20px;
+}
+
+.imt-manga-guide-message {
+  font-size: 16px;
+  line-height: 24px;
+  color: #333333;
+  text-align: center;
+  font-weight: 500;
+  margin-bottom: 12px;
+}
+
+.imt-fb-guide-button {
+  margin-top: 16px;
+  line-height: 40px;
+  height: 40px;
+  padding: 0 20px;
+  width: unset;
+}
+
+.imt-fb-side {
+  border-radius: 50%;
+  cursor: pointer;
+  pointer-events: all;
+  position: relative;
+}
+
+.imt-fb-side {
+  margin: 10px 0;
+}
+
+.imt-fb-side::before,
+.imt-manga-button::before,
+.imt-fb-round-button::before {
+  content: "";
+  position: absolute;
+  top: 2px;
+  right: 2px;
+  bottom: 2px;
+  left: 2px;
+  border-radius: 50%;
+  background-color: transparent;
+  transition: background-color 0.15s ease;
+}
+
+.imt-fb-side:hover::before,
+.imt-manga-button:hover::before,
+.imt-fb-round-button:hover::before {
+  background-color: var(--float-ball-more-button-hover-color);
+}
+
+.imt-fb-new-badge {
+  width: 26px;
+  height: 14px;
+  padding: 3px;
+  background-color: #f53f3f;
+  border-radius: 4px;
+  position: absolute;
+  top: -5px;
+  right: 15px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.imt-fb-message-center-badge {
+  min-width: 18px;
+  height: 18px;
+  padding: 0 5px;
+  border-radius: 999px;
+  background-color: #ea4c89;
+  color: #ffffff;
+  position: absolute;
+  top: -6px;
+  right: -4px;
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 11px;
+  line-height: 18px;
+  font-weight: 700;
+  z-index: 2;
+  pointer-events: none;
+}
+
+.imt-fb-container.left .imt-fb-message-center-badge {
+  right: auto;
+  left: -4px;
+}
+
+.imt-fb-side * {
+  pointer-events: inherit;
+}
+
+.imt-fb-more-button {
+  width: 36px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+}
+/* Sheet.css */
+.immersive-translate-sheet {
+  position: fixed;
+  transform: translateY(100%);
+  /* Start off screen */
+  left: 0;
+  right: 0;
+  background-color: var(--background-color);
+  transition: transform 0.3s ease-out;
+  /* Smooth slide transition */
+  box-shadow: 0px -2px 10px rgba(0, 0, 0, 0.1);
+  /* Ensure it's above other content */
+  bottom: 0;
+  border-top-left-radius: 16px;
+  border-top-right-radius: 16px;
+  overflow: hidden;
+}
+
+.immersive-translate-sheet.visible {
+  transform: translateY(0);
+}
+
+.immersive-translate-sheet-backdrop {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background-color: rgba(0, 0, 0, 0.5);
+  opacity: 0;
+  transition: opacity 0.3s ease-out;
+}
+
+.immersive-translate-sheet-backdrop.visible {
+  opacity: 1;
+}
+
+.popup-container-sheet {
+  max-width: 100vw;
+  width: 100vw;
+}
+
+.imt-no-events svg * {
+  pointer-events: none !important;
+}
+
+.imt-manga-button {
+  width: 36px;
+  height: 36px;
+  display: flex;
+  flex-direction: column;
+  position: relative;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  pointer-events: all;
+  margin: 0 0 10px 0;
+  background-color: var(--float-ball-more-button-background-color);
+  border-radius: 50%;
+  box-shadow: 0 2px 10px 0 rgba(0, 0, 0, 0.08);
+  right: 8px;
+}
+
+.imt-manga-feedback {
+  cursor: pointer;
+  margin-bottom: 10px;
+}
+
+.imt-fb-round-button {
+  width: 36px;
+  height: 36px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  background: var(--float-ball-more-button-background-color);
+  border-radius: 50%;
+  box-shadow: 0 0 10px 0 rgba(0, 0, 0, 0.08);
+  position: relative;
+}
+
+.imt-fb-round-button > svg {
+  z-index: 1;
+}
+
+.imt-fb-upgrade-button {
+  cursor: pointer;
+  margin-top: 10px;
+}
+
+.imt-fb-power-user-card {
+  position: absolute;
+  bottom: -130px;
+  width: 266px;
+  border-radius: 20px;
+  background: #fff;
+  box-shadow: 2px 10px 24px 0 rgba(14, 18, 22, 0.08);
+  border: 1px solid rgba(250, 251, 251, 1);
+  pointer-events: all;
+  z-index: 2;
+  background: linear-gradient(172deg, rgba(255, 255, 255, 0.30) 4.36%, #FFF 35.98%), linear-gradient(0deg, rgba(255, 255, 255, 0.40) 0%, rgba(255, 255, 255, 0.40) 100%), radial-gradient(39.95% 47.41% at -0.53% 55.22%, #E0C4F7 0%, rgba(224, 196, 247, 0.00) 100%), radial-gradient(56.37% 54.27% at 86.17% 0%, #E0C4F6 0%, rgba(224, 196, 246, 0.00) 100%), radial-gradient(42.04% 37.43% at -0.53% 3.75%, #AED5FF 0%, rgba(174, 213, 255, 0.00) 100%), radial-gradient(66.88% 52.09% at 36.81% 19.55%, #757ED8 0%, #6B6AC0 100%), #FFF;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.imt-fb-power-user-card.right {
+  right: 60px;
+}
+
+.imt-fb-power-user-card.right::after {
+  content: '';
+  position: absolute;
+  right: -10px;
+  top: 130px;
+  border-width: 10px 0 10px 10px;
+  border-style: solid;
+  border-color: transparent transparent transparent #fff;
+  filter: drop-shadow(2px 0 2px rgba(14, 18, 22, 0.06));
+}
+
+.imt-fb-power-user-card.left {
+  left: 60px;
+}
+
+.imt-fb-power-user-card.left::after {
+  content: '';
+  position: absolute;
+  left: -10px;
+  top: 130px;
+  border-width: 10px 10px 10px 0;
+  border-style: solid;
+  border-color: transparent #fff transparent transparent;
+  filter: drop-shadow(-2px 0 2px rgba(14, 18, 22, 0.06));
+}
+
+.imt-fb-power-user-card-banner {
+  display: block;
+  width: 128px;
+  height: auto;
+  margin-top: 8px;
+  border-radius: 8px 8px 0 0;
+}
+
+.imt-fb-power-user-card-header {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  padding: 16px 24px 0;
+  box-sizing: border-box;
+}
+
+.imt-fb-power-user-card-title {
+  color: #333;
+  font-size: 16px;
+  font-weight: 600;
+  line-height: 24px;
+  text-align: center;
+}
+
+.imt-fb-power-user-card-close {
+  position: absolute;
+  top: 16px;
+  right: 16px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 14px;
+  height: 14px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+  flex-shrink: 0;
+}
+
+.imt-fb-power-user-card-body {
+  padding: 12px 24px 24px;
+  display: flex;
+  flex-direction: column;
+}
+
+.imt-fb-power-user-card-desc {
+  color: #333;
+  font-size: 14px;
+  line-height: 22px;
+  text-align: center;
+}
+
+.imt-fb-power-user-card-primary {
+  margin-top: 16px;
+  height: 37px;
+  border-radius: 8px;
+  background: linear-gradient(110deg, #F497BC 17.37%, #EC4C8C 89.68%);
+  color: var(--ZX-FFFFFF, #FFF);
+  font-size: 14px;
+  font-weight: 700;
+  line-height: 21px; /* 150% */
+  display: flex;
+  padding: 8px;
+  justify-content: center;
+  align-items: center;
+  gap: 4px;
+  flex: 1 0 0;
+}
+
+.imt-manga-translated {
+  position: absolute;
+  left: 24px;
+  top: 20px;
+}
+
+.imt-float-ball-loading {
+  animation: imt-loading-animation 0.6s infinite linear !important;
+}
+
+.imt-manga-guide-bg {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 0;
+  bottom: 0;
+  z-index: -1;
+  width: 100%;
+  transform: translateY(-50%);
+}
+.imt-manga-guide-content {
+  position: absolute;
+  top: 15px;
+  left: 0;
+  right: 0;
+  margin: 0 40px 0;
+}
+
+.img-manga-guide-button {
+  width: fit-content;
+  margin: 0 auto;
+}
+
+.img-manga-close {
+  position: absolute;
+  bottom: -200px;
+  width: 32px;
+  height: 32px;
+  left: 0;
+  right: 0;
+  margin: auto;
+  cursor: pointer;
+}
+
+.imt-fb-container.dragging .imt-manga-button,
+.imt-fb-container.dragging .btn-animate:not(.imt-fb-btn) {
+  display: none !important;
+}
+
+.imt-fb-container.dragging .imt-fb-btn {
+  border-radius: 50% !important;
+  width: 36px !important;
+  height: 36px !important;
+  display: flex !important;
+  align-items: center !important;
+  cursor: move !important;
+}
+
+.imt-fb-container.dragging .imt-fb-btn div {
+  border-radius: 50% !important;
+  width: 36px !important;
+  height: 36px !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  margin: 0 !important;
+}
+
+.imt-fb-container.dragging .imt-fb-btn.left,
+.imt-fb-container.dragging .imt-fb-btn.right {
+  border-radius: 50% !important;
+}
+
+.imt-fb-container.dragging .imt-fb-btn.left div,
+.imt-fb-container.dragging .imt-fb-btn.right div {
+  border-radius: 50% !important;
+}
+
+.imt-fb-container.dragging .imt-fb-logo-img {
+  margin: 0 !important;
+}
+
+.imt-fb-container.dragging .imt-float-ball-translated {
+  right: 2px !important;
+  bottom: 2px !important;
+}
+
+@-webkit-keyframes imt-loading-animation {
+  from {
+    -webkit-transform: rotate(0deg);
+  }
+
+  to {
+    -webkit-transform: rotate(359deg);
+  }
+}
+
+@keyframes imt-loading-animation {
+  from {
+    transform: rotate(0deg);
+  }
+
+  to {
+    transform: rotate(359deg);
+  }
+}
+
+.imt-fb-icon {
+  color: #666666;
+}
+
+[data-theme="dark"] .imt-fb-icon {
+  color: #b3b3b3;
+}
+
+[data-theme="light"] .imt-fb-icon {
+  color: #666666;
+}
+
+/* 悬浮球设置弹窗样式 */
+.imt-fb-setting-wrapper {
+  border-radius: 12px;
+  box-shadow: 2px 10px 24px 0px rgba(0, 0, 0, 0.06);
+}
+
+.imt-fb-setting-content {
+  padding: 16px;
+  width: 350px;
+  pointer-events: all;
+  box-sizing: border-box;
+  max-height: calc(100vh - 48px);
+  overflow-y: auto;
+}
+
+.imt-fb-setting-title {
+  font-weight: 700;
+  font-size: 16px;
+  line-height: 24px;
+  color: var(--text-black-2);
+}
+
+.imt-fb-setting-preview {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  margin: 24px 0;
+}
+
+.imt-fb-preview-wrapper {
+  display: flex;
+  border-radius: 12px;
+  overflow: hidden;
+}
+
+.imt-fb-preview-item {
+  width: 99px;
+  height: 57px;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  position: relative;
+  overflow: hidden;
+}
+
+.imt-fb-preview-item.light {
+  background-color: #f3f5f6;
+  border-top-left-radius: 12px;
+  border-bottom-left-radius: 12px;
+}
+
+.imt-fb-preview-item.dark {
+  background-color: #444;
+  border-top-right-radius: 12px;
+  border-bottom-right-radius: 12px;
+}
+
+.imt-fb-preview-ball {
+  height: 36px;
+  display: flex;
+  align-items: center;
+  box-shadow: 0 0 10px 0 rgba(0, 0, 0, 0.08);
+  transition: all 0.2s ease;
+}
+
+.imt-fb-preview-ball.light {
+  background-color: #fff;
+  border-top-left-radius: 36px;
+  border-bottom-left-radius: 36px;
+}
+
+.imt-fb-preview-ball.dark {
+  background-color: #111;
+  border-top-left-radius: 36px;
+  border-bottom-left-radius: 36px;
+}
+
+.imt-fb-preview-ball.full {
+  width: 41px;
+  justify-content: center;
+}
+
+.imt-fb-preview-ball.mini {
+  width: 41px;
+  justify-content: center;
+  transform: translateX(21px);
+}
+
+.imt-fb-preview-ball .imt-fb-preview-logo {
+  flex-shrink: 0;
+}
+
+/* 选项区域 */
+.imt-fb-setting-options {
+  margin-top: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.imt-fb-setting-option-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 0 4px;
+}
+
+.imt-fb-setting-option-label {
+  font-size: 14px;
+  font-weight: 400;
+  line-height: 21px;
+  color: var(--text-black-2);
+}
+
+/* Toggle 开关样式 */
+.imt-fb-toggle {
+  width: 30px;
+  height: 18px;
+  background-color: var(--switch-background-color);
+  border-radius: 24px;
+  position: relative;
+  cursor: pointer;
+  transition: background-color 0.2s ease;
+  flex-shrink: 0;
+}
+
+.imt-fb-toggle.checked {
+  background-color: var(--primary);
+}
+
+.imt-fb-toggle.disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.imt-fb-toggle-thumb {
+  width: 14px;
+  height: 14px;
+  background-color: var(--switch-color);
+  border-radius: 50%;
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  transition: transform 0.2s ease;
+  box-shadow: 0 0 10px 0 rgba(0, 0, 0, 0.08);
+}
+
+.imt-fb-toggle.checked .imt-fb-toggle-thumb {
+  transform: translateX(12px);
+}
+
+.imt-fb-setting-hide-options {
+  background-color: var(--background-light-green);
+  padding: 8px 20px;
+  border-radius: 8px;
+  margin-top: 8px;
+}
+
+.imt-fb-setting-more-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 0 4px;
+  cursor: pointer;
+  user-select: none;
+}
+
+.imt-fb-setting-more-arrow {
+  width: 10px;
+  height: 10px;
+  border-right: 2px solid #8c8c8c;
+  border-bottom: 2px solid #8c8c8c;
+  transform: rotate(-45deg);
+  transition: transform 0.2s ease;
+  flex-shrink: 0;
+}
+
+.imt-fb-setting-more-arrow.expanded {
+  transform: rotate(45deg);
+}
+
+.imt-fb-setting-action-options {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.imt-fb-setting-action-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 0 4px;
+}
+
+.imt-fb-setting-save-btn {
+  background-color: var(--primary);
+  color: white;
+  border-radius: 8px;
+  text-align: center;
+  line-height: 45px;
+  height: 45px;
+  font-size: 14px;
+  font-weight: 500;
+  cursor: pointer;
+  margin-top: 16px;
+  transition: opacity 0.2s ease;
+}
+
+.imt-fb-setting-hide-save-btn {
+  margin-top: 12px;
+}
+
+.imt-fb-setting-save-btn:hover {
+  opacity: 0.9;
+}
+
+.imt-fb-setting-save-btn:active {
+  opacity: 0.8;
+}
+</style><div id="mount" style="display: block;"><div hidden="" id="immersive-translate-popup-overlay" class="immersive-translate-popup-overlay" style="z-index: 2147483647; background-color: rgba(0, 0, 0, 0.5);"><div class="immersive-translate-popup-wrapper" style="position: fixed; top: 50%; left: 50%; transform: translateX(-50%) translateY(-50%);"></div></div></div></template></div></html>
